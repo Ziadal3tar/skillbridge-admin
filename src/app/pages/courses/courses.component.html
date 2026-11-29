@@ -2,6 +2,7 @@
   <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <h4 class="fw-bold mb-0">Courses Management</h4>
     <div class="d-flex flex-wrap gap-2">
+      <select aria-label="Filter by publication status" [(ngModel)]="status" class="form-select w-auto"><option value="">All statuses</option><option value="published">Published</option><option value="draft">Draft</option><option value="archived">Archived</option></select>
       <input class="form-control form-control-sm w-auto" aria-label="Search courses" [(ngModel)]="searchTerm" placeholder="Search courses…">
       <button class="btn btn-primary btn-sm" [disabled]="feedback.busy" (click)="open()"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add Course</button>
     </div>
@@ -12,6 +13,15 @@
   <p *ngIf="feedback.message" role="status" class="alert alert-success">{{ feedback.message }}</p>
   <section *ngIf="form as draft" class="card card-soft p-3 p-md-4 mb-4">
     <h2 class="h5 mb-3">{{editing ? 'Edit course' : 'New course draft'}}</h2>
+    @if(editing; as course){
+      <nav aria-label="Course editor" class="d-flex flex-wrap gap-2 mb-3">
+        @for(tab of ['details','lessons','quizzes'];track tab){<button type="button" class="btn btn-outline-secondary" [attr.aria-pressed]="panel === tab" (click)="panel=tab">{{tab | titlecase}}</button>}
+        @if(course.status === 'published'){<a class="btn btn-link" [href]="'https://ziadal3tar.github.io/skillbridge-student/#/courses/'+course._id" target="_blank" rel="noopener">Student view</a>}
+      </nav>
+      @if(panel === 'lessons'){<app-lessons [fixedCourse]="course._id"></app-lessons>}
+      @if(panel === 'quizzes'){<app-quizzes [fixedCourse]="course._id"></app-quizzes>}
+    }
+    @if(panel === 'details'){
     <form #editor="ngForm" (ngSubmit)="editor.valid && save(draft)">
       <fieldset [disabled]="feedback.busy" class="row g-3">
         <label class="col-md-8">Title<input class="form-control" name="title" [(ngModel)]="draft.title" required maxlength="180"></label>
@@ -32,6 +42,7 @@
         <button class="btn btn-outline-primary" [disabled]="!cover || feedback.busy" (click)="cover && upload(cover, current)">Upload cover</button>
       </div>
     </div>
+    }
   </section>
   <div class="card card-soft p-3"><div class="table-responsive" tabindex="0" role="region" aria-label="Course records"><table class="table align-middle table-hover">
     <thead><tr><th>Category</th><th>Title</th><th>Status</th><th class="text-end">Actions</th></tr></thead>

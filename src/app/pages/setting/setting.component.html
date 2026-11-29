@@ -23,11 +23,13 @@
     </form>
   </div>
 
-  <p role="status">{{message}}</p>
+  @if(message){ <p role="status">{{message}}</p> }
   <section class="card card-soft p-3 mb-4">
     <label for="admin-image" class="form-label">Profile image (JPEG or PNG)</label>
-    <input #image id="admin-image" type="file" accept="image/jpeg,image/png" class="form-control" [disabled]="media.busy">
-    <div><button type="button" (click)="upload(image)" [disabled]="media.busy" class="btn btn-primary mt-2">{{media.busy ? 'Uploading…' : 'Upload profile image'}}</button></div>
+    @if(preview || auth.user()?.profileImage; as picture){<img class="rounded-circle mb-2" width="80" height="80" style="object-fit:cover" [src]="picture" alt="Profile image preview">}
+    <small class="mb-2">Maximum file size: 5 MB</small>
+    <input (change)="choose(image)" #image id="admin-image" type="file" accept="image/jpeg,image/png" class="form-control" [disabled]="media.busy">
+    <div><button type="button" (click)="upload(image)" [disabled]="media.busy || !selected" class="btn btn-primary mt-2">{{media.busy ? 'Uploading…' : 'Upload profile image'}}</button></div>
     @if (media.message) { <p class="alert alert-success mt-2" role="status">{{media.message}}</p> }
     @if (media.error) { <p class="alert alert-danger mt-2" role="alert">{{media.error}}</p> }
   </section>

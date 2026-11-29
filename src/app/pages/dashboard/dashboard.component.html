@@ -21,6 +21,18 @@
     </div>
   </div>
 
+  <section class="card card-soft p-3 mb-3">
+    <h2 class="h5">Enrollment progress</h2>
+    <label>Enrollment date <select #period class="form-select" (change)="days.next(period.value)">
+      <option value="0">All time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option>
+    </select></label>
+    @if(activity | async; as state){
+      @if(state.data;as data){
+        <p class="mt-2">Not started · {{data.activity['notStarted'] || 0}}　 In progress · {{data.activity['inProgress'] || 0}}　 Completed · {{data.activity['completed'] || 0}}</p>
+        <div class="d-flex gap-3 flex-wrap">@for(s of ['published','draft','archived']; track s){<a routerLink="/courses" [queryParams]="{status:s}">{{s}} · {{data.statuses[s] || 0}}</a>}</div>
+      } @else if(state.error){ <p role="alert">Unable to load enrollment progress.</p> } @else {<p role="status">Loading progress…</p>}
+    }
+  </section>
   <!-- Charts + Recent -->
   <div class="row g-3 g-md-4 Charts">
     <div class="col-12 col-xl-8">
@@ -28,7 +40,7 @@
 <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
   <h6 class="m-0">New student accounts · six 7-day periods ending today (UTC)</h6>
         </div>
-        <div style="height:300px"><canvas id="studentsChart" role="img" aria-label="New student accounts by week"></canvas></div>
+        <div style="height:300px"><canvas id="studentsChart" role="img" aria-label="New student accounts by week"></canvas></div><details><summary>Weekly registration counts</summary><ul>@for(w of report?.weeks;track w.label){<li>{{w.label}} · {{w.count}} students</li>}</ul></details>
       </div>
     </div>
 
@@ -60,7 +72,7 @@
           <h6 class="m-0">Courses by Category</h6>
           <small>All content statuses</small>
         </div>
-        @if(!report?.categories?.length){<p>No categories yet.</p>}<div style="height:260px"><canvas id="coursesBar" role="img" aria-label="Course count by category"></canvas></div>
+        @if(!report?.categories?.length){<p>No categories yet.</p>}<div style="height:260px"><canvas id="coursesBar" role="img" aria-label="Course count by category"></canvas></div><details><summary>Category counts</summary><ul>@for(c of report?.categories;track c.label){<li>{{c.label}} · {{c.count}} courses</li>}</ul></details>
       </div>
     </div>
 

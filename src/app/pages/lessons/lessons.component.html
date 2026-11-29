@@ -7,7 +7,7 @@
     </div>
   </header>
   <label class="form-label" for="course">Course</label>
-  <select id="course" class="form-select mb-3" [ngModel]="courseId" (ngModelChange)="select($event)" [disabled]="feedback.busy">
+  <select id="course" class="form-select mb-3" [ngModel]="courseId" (ngModelChange)="select($event)" [disabled]="feedback.busy || !!fixedCourse">
     <option *ngFor="let course of courses" [value]="course._id">{{course.title}}</option>
   </select>
   <p *ngIf="feedback.busy" role="status">Loading…</p>

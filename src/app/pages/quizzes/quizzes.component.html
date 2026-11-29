@@ -14,7 +14,7 @@
       <fieldset class="row g-3" [disabled]="feedback.busy">
         <label class="col-md-8">Quiz title<input class="form-control" name="title" maxlength="180" [(ngModel)]="draft.title" required></label>
         <label class="col-md-4">Pass mark (%)<input class="form-control" type="number" name="passPercent" min="1" max="100" [(ngModel)]="draft.passPercent" required></label>
-        <label class="col-md-6">Course<select class="form-select" name="course" aria-label="Course" [ngModel]="draft.courseId" (ngModelChange)="chooseCourse($event)" required>
+        <label class="col-md-6">Course<select class="form-select" name="course" aria-label="Course" [disabled]="!!fixedCourse" [ngModel]="draft.courseId" (ngModelChange)="chooseCourse($event)" required>
           <option value="">Choose a course</option>
           @for (course of courses; track course._id) { <option [value]="course._id">{{course.title}}</option> }
         </select></label>

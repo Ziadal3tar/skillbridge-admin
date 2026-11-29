@@ -73,7 +73,7 @@
     <!-- User dropdown -->
     <div class="dropdown">
       <button type="button" class="btn d-flex align-items-center p-1" aria-label="Account menu" data-bs-toggle="dropdown" aria-expanded="false">
-        <i class="bi bi-person-circle fs-4 me-2"></i>
+        @if(session.user()?.profileImage; as avatar){ <img [src]="avatar" width="32" height="32" class="rounded-circle me-2" style="object-fit:cover" alt=""> } @else { <i class="bi bi-person-circle fs-4 me-2"></i> }
         <span class="fw-semibold d-none d-md-inline">{{ session.user()?.name }}</span>
         <i class="bi bi-caret-down-fill ms-1 text-muted small"></i>
       </button>

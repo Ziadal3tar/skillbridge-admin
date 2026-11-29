@@ -1,18 +1,23 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { LessonsComponent } from '../lessons/lessons.component';
+import { QuizzesComponent } from '../quizzes/quizzes.component';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { ContentFeedback, ContentService, Course, CourseForm } from '../../services/content.service';
 
 @Component({
-  selector: 'app-courses', standalone: true, imports: [CommonModule, FormsModule, RouterLink],
+  selector: 'app-courses', standalone: true, imports: [CommonModule, FormsModule, RouterLink, LessonsComponent, QuizzesComponent],
   templateUrl: './courses.component.html', styleUrl: './courses.component.scss'
 })
 export class CoursesComponent {
   readonly feedback = new ContentFeedback();
   private readonly api = inject(ContentService);
   courses: Course[] = [];
+  readonly route = inject(ActivatedRoute);
+  status = this.route.snapshot.queryParamMap.get('status') || '';
+  panel = 'details';
   searchTerm = '';
   editing?: Course;
   form?: CourseForm;
@@ -22,9 +27,10 @@ export class CoursesComponent {
   load() { return this.feedback.run(async () => { this.courses = await firstValueFrom(this.api.courses()); }); }
   get filteredCourses() {
     const term = this.searchTerm.trim().toLowerCase();
-    return this.courses.filter(c => [c.title, c.category].some(field => field?.toLowerCase().includes(term)));
+    return this.courses.filter(c => (!this.status || this.status === c.status) && [c.title, c.category].some(field => field?.toLowerCase().includes(term)));
   }
   open(course?: Course) {
+    this.panel = 'details';
     this.editing = course;
     this.cover = undefined;
     this.feedback.error = this.feedback.message = '';

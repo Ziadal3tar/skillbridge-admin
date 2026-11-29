@@ -15,7 +15,7 @@ import { ContentFeedback } from '../../services/content.service';
   styleUrls: ['./setting.component.scss']
 })
 export class SettingComponent {
-  private auth = inject(AuthService);
+  readonly auth = inject(AuthService);
   user = { name: this.auth.user()?.name ?? '', email: this.auth.user()?.email ?? '' };
   verifyMailbox(password: string, code: string) {
     this.http.post<{message:string}>(apiBaseUrl + '/auth/verify-mailbox',{password,code}).subscribe({
@@ -37,12 +37,34 @@ export class SettingComponent {
   message = '';
   readonly media = new ContentFeedback();
 
+  preview = '';
+  selected?: File;
+  choose(input:HTMLInputElement) {
+    this.clearPreview();
+    this.media.error = this.media.message = '';
+    const file = input.files?.[0];
+    if (!file) return;
+    if (!['image/jpeg','image/png'].includes(file.type) || file.size > 5*1024*1024) {
+      input.value = '';
+      this.media.error = 'Choose a JPEG or PNG up to 5 MB.';
+      return;
+    }
+    this.selected = file;
+    this.preview = URL.createObjectURL(file);
+  }
+  private clearPreview() {
+    if (this.preview) URL.revokeObjectURL(this.preview);
+    this.preview = '';
+    this.selected = undefined;
+  }
+  ngOnDestroy() { this.clearPreview(); }
   upload(input: HTMLInputElement) {
     const file = input.files?.[0];
     if (!file) return;
     return this.media.run(async () => {
       await firstValueFrom(this.auth.uploadProfileImage(file));
       input.value = '';
+      this.clearPreview();
     }, 'Profile image updated.');
   }
 

@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { catchError, map, of, startWith } from 'rxjs';
+import { BehaviorSubject, switchMap, catchError, map, of, startWith } from 'rxjs';
 import { apiBaseUrl } from '../../../environments/environment';
 import { AfterViewInit, Component, OnDestroy, inject } from '@angular/core';
 import { AsyncPipe, DecimalPipe, NgFor, NgClass } from '@angular/common';
@@ -23,6 +23,14 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
     catchError(() => of({ courses: [], loading: false, error: true }))
   );
 
+  readonly days = new BehaviorSubject('0');
+  private readonly http = inject(HttpClient);
+  readonly activity = this.days.pipe(switchMap(days => this.http.get<{
+    activity:Record<string,number>; statuses:Record<string,number>
+  }>(apiBaseUrl + '/admin/enrollment-activity', {params:{days}}).pipe(
+    map(data => ({data,error:false})), startWith({data:null,error:false}),
+    catchError(() => of({data:null,error:true}))
+  )));
   report?: Report;
   error = '';
   private api = inject(AdminService);

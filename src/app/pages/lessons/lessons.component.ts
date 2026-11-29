@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, Input, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -14,6 +14,7 @@ export class LessonsComponent {
   private readonly api = inject(ContentService);
   private readonly route = inject(ActivatedRoute);
   courses: Course[] = [];
+  @Input() fixedCourse = '';
   courseId = '';
   lessons: Lesson[] = [];
   searchTerm = '';
@@ -25,7 +26,7 @@ export class LessonsComponent {
   load() {
     return this.feedback.run(async () => {
       this.courses = await firstValueFrom(this.api.courses());
-      const requested = this.courseId || this.route.snapshot.queryParamMap.get('course');
+      const requested = this.fixedCourse || this.courseId || this.route.snapshot.queryParamMap.get('course');
       this.courseId = this.courses.find(c => c._id === requested)?._id || this.courses[0]?._id || '';
       await this.refresh();
     });
