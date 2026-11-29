@@ -1,0 +1,12 @@
+<main class="d-grid min-vh-100 p-3">
+  <form #form="ngForm" (ngSubmit)="form.valid && submit()" class="card card-soft p-4 p-sm-5">
+    <div class="brand mb-3"><i class="bi bi-mortarboard-fill me-2"></i>SkillBridge</div>
+    <h1 class="h3 fw-bold mb-4">Administrator sign in</h1>
+    <label for="email" class="form-label">Email</label>
+    <input class="form-control mb-3" id="email" type="email" name="email" [(ngModel)]="email" autocomplete="email" email required>
+    <label for="password" class="form-label">Password</label>
+    <input class="form-control mb-3" id="password" type="password" name="password" [(ngModel)]="password" autocomplete="current-password" required>
+    @if (error || session.notice()) { <div class="alert alert-danger" role="alert">{{ error || session.notice() }}</div> }
+    <button class="btn btn-primary mt-2" [disabled]="busy || !form.valid">{{ busy ? 'Signing in…' : 'Sign in' }}</button>
+  </form>
+</main>

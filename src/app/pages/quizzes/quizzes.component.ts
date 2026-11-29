@@ -1,0 +1,51 @@
+import { Component, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
+import { ContentFeedback, ContentService, Course, Lesson } from '../../services/content.service';
+import { QuizService } from '../../services/quiz.service';
+
+@Component({
+  standalone: true, imports: [FormsModule, RouterLink],
+  templateUrl: './quizzes.component.html', styleUrl: './quizzes.component.scss'
+})
+export class QuizzesComponent {
+  private readonly api = inject(QuizService);
+  private readonly content = inject(ContentService);
+  private readonly router = inject(Router);
+  readonly feedback = new ContentFeedback();
+  rows: Awaited<ReturnType<typeof this.loadRows>> = [];
+  courses: Course[] = [];
+  lessons: Lesson[] = [];
+  search = '';
+  form?: { title: string; courseId: string; lessonId: string; passPercent: number };
+
+  private loadRows() { return firstValueFrom(this.api.list()); }
+  ngOnInit() { this.load(); }
+  load() {
+    return this.feedback.run(async () => {
+      [this.rows, this.courses] = await Promise.all([this.loadRows(), firstValueFrom(this.content.courses())]);
+    });
+  }
+  get filtered() {
+    const text = this.search.trim().toLowerCase();
+    return this.rows.filter(row => [row.title, row.course?.title, row.lesson?.title].some(field => field?.toLowerCase().includes(text)));
+  }
+  open() {
+    this.lessons = [];
+    this.form = { title: '', courseId: '', lessonId: '', passPercent: 70 };
+  }
+  chooseCourse(id: string) {
+    if (!this.form) return;
+    this.form.courseId = id;
+    this.form.lessonId = '';
+    this.lessons = [];
+    if (id) void this.feedback.run(async () => { this.lessons = await firstValueFrom(this.content.lessons(id)); });
+  }
+  save(form: NonNullable<QuizzesComponent['form']>) {
+    return this.feedback.run(async () => {
+      const quiz = await firstValueFrom(this.api.create(form));
+      void this.router.navigate(['/quizzes', quiz._id, 'questions']);
+    });
+  }
+}

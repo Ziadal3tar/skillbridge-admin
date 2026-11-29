@@ -1,0 +1,73 @@
+<main class="container-fluid">
+  <a routerLink="/quizzes">← Quizzes</a>
+  @if (feedback.busy) { <p role="status">Loading…</p> }
+  @if (feedback.error) { <p role="alert" class="alert alert-danger">{{feedback.error}} <button class="btn btn-link" (click)="load()">Reload quiz</button></p> }
+  @if (feedback.message) { <p role="status" class="alert alert-success">{{feedback.message}}</p> }
+  @if (quiz; as current) {
+    <header class="d-flex flex-wrap align-items-center justify-content-between gap-2 my-3">
+      <h4 class="fw-bold mb-0">{{current.title}} <small class="text-muted">· {{current.status}}</small></h4>
+      <div class="d-flex flex-wrap gap-2">
+        @if (current.status !== 'published') { <button class="btn btn-success" [disabled]="feedback.busy" (click)="setStatus(current, 'published')">Publish quiz</button> }
+        @if (current.status !== 'archived') { <button class="btn btn-outline-secondary" [disabled]="feedback.busy" (click)="setStatus(current, 'archived')">Archive quiz</button> }
+      </div>
+    </header>
+
+    <form class="card card-soft p-3 mb-4" #settings="ngForm" (ngSubmit)="settings.valid && saveSettings(current)">
+      <fieldset class="row gy-2 align-items-end" [disabled]="feedback.busy">
+        <label class="col-md-5">Quiz title<input class="form-control" name="title" maxlength="180" [(ngModel)]="title" required></label>
+        <label class="col-md-3">Pass mark (%)<input type="number" class="form-control" name="pass" min="1" max="100" [(ngModel)]="passPercent" required></label>
+        <div class="col-md-4"><button class="btn btn-outline-primary" [disabled]="settings.invalid">Save settings</button></div>
+      </fieldset>
+    </form>
+
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      <input class="form-control form-control-sm w-auto" aria-label="Search questions" placeholder="Search questions" [(ngModel)]="search">
+      <select class="form-select form-select-sm w-auto" aria-label="Filter by question type" [(ngModel)]="typeFilter">
+        <option value="">All types</option><option value="multiple">Multiple choice</option><option value="truefalse">True or false</option>
+      </select>
+      <button class="btn btn-primary btn-sm" [disabled]="feedback.busy" (click)="edit()">Add question</button>
+      <button class="btn btn-outline-success btn-sm" [disabled]="!filtered.length" (click)="exportToExcel()">Export Excel</button>
+    </div>
+    @if (draft; as question) {
+      <form class="card card-soft p-3 mb-4" #questionForm="ngForm" (ngSubmit)="questionForm.valid && saveQuestion(current, question)">
+        <fieldset class="row g-3" [disabled]="feedback.busy">
+          <label class="col-md-8">Question text<textarea class="form-control" name="questionText" maxlength="1000" [(ngModel)]="question.questionText" required></textarea></label>
+          <label class="col-md-4">Question type<select class="form-select" name="type" aria-label="Question type" [ngModel]="question.type" (ngModelChange)="changeType(question, $event)">
+            <option value="multiple">Multiple choice</option><option value="truefalse">True or false</option>
+          </select></label>
+          @if (question.type === 'multiple') {
+            @for (choice of question.choices; track $index) {
+              <label class="col-md-6">Choice {{$index + 1}}<input class="form-control" [name]="'choice' + $index" maxlength="250" [(ngModel)]="question.choices[$index]"></label>
+            }
+            @if (question.choices.length < 6) { <div class="col-12"><button type="button" class="btn btn-sm btn-outline-secondary" (click)="question.choices.push('')">Add choice</button></div> }
+          }
+          <label class="col-md-6">Correct answer<select class="form-select" name="correctAnswer" aria-label="Correct answer" [(ngModel)]="question.correctAnswer" required>
+            <option value="">Choose the correct answer</option>
+            @for (choice of question.choices; track $index) {
+              @if (choice.trim()) { <option [value]="choice.trim()">{{choice}}</option> }
+            }
+          </select></label>
+          <div class="col-12 d-flex gap-2">
+            <button class="btn btn-primary" [disabled]="questionForm.invalid">Save question</button>
+            <button type="button" class="btn btn-outline-secondary" (click)="draft = undefined">Cancel</button>
+          </div>
+        </fieldset>
+      </form>
+    }
+    <div class="row g-3">
+      @for (question of filtered; track question._id) {
+        <div class="col-md-6 col-xl-4">
+          <article class="card card-soft p-3 h-100 text-break">
+            <p class="small">{{question.type === 'truefalse' ? 'True or false' : 'Multiple choice'}}</p>
+            <h5>{{question.questionText}}</h5>
+            <ul>@for (choice of question.choices; track $index) { <li>{{choice}} @if (choice === question.correctAnswer) { <strong class="text-success">✓ Correct</strong> }</li> }</ul>
+            <div class="d-flex gap-2 mt-auto">
+              <button class="btn btn-sm btn-outline-primary" [disabled]="feedback.busy" (click)="edit(question)">Edit</button>
+              <button class="btn btn-sm btn-outline-danger" [disabled]="feedback.busy" (click)="remove(current, question._id)">Remove</button>
+            </div>
+          </article>
+        </div>
+      } @empty { <p>No questions found.</p> }
+    </div>
+  }
+</main>

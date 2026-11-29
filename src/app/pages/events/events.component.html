@@ -1,0 +1,60 @@
+<main class="container-fluid">
+  <header class="management-header">
+    <div><h1>Events</h1><p>Schedule workshops and live sessions for SkillBridge learners.</p></div>
+    <button type="button" class="btn btn-primary" [disabled]="feedback.busy" (click)="open()">Add event</button>
+  </header>
+  @if (feedback.busy) { <p role="status">Saving or loading events…</p> }
+  @if (feedback.message) { <p role="status" class="alert alert-success">{{feedback.message}}</p> }
+  @if (feedback.error) {
+    <p role="alert" class="alert alert-danger">{{feedback.error}}
+      @if (!draft) { <button type="button" class="btn btn-link" (click)="load()">Reload events</button> }
+    </p>
+  }
+  @if (draft; as form) {
+    <form class="card card-soft p-3 p-md-4 mb-4" #editor="ngForm" (ngSubmit)="editor.valid && save(form)">
+      <fieldset class="row g-3" [disabled]="feedback.busy">
+        <label class="col-12">Event title<input #eventTitle name="title" class="form-control" required maxlength="120" [(ngModel)]="form.title"></label>
+        <label class="col-12">Description<textarea name="description" class="form-control" rows="3" required maxlength="2000" [(ngModel)]="form.description"></textarea></label>
+        <div class="col-12"><p class="text-muted">Enter times in your device’s time zone. The public listing shows UTC.</p></div>
+        <label class="col-12 col-sm-6">Starts at<input type="datetime-local" step="1" name="startsAt" class="form-control" required [(ngModel)]="form.startsAt"></label>
+        <label class="col-12 col-sm-6">Ends at<input type="datetime-local" step="1" name="endsAt" class="form-control" required [(ngModel)]="form.endsAt"></label>
+        <label class="col-12 col-sm-6">Format<select name="format" class="form-select" [(ngModel)]="form.format"><option value="online">Online</option><option value="in-person">In person</option></select></label>
+        <label class="col-12 col-sm-6">Visibility<select name="status" class="form-select" [(ngModel)]="form.status"><option value="draft">Draft</option><option value="published">Published</option><option value="hidden">Hidden</option></select></label>
+        @if (form.format === 'in-person') {
+          <label class="col-12">Venue<input name="location" class="form-control" maxlength="160" [required]="form.status === 'published'" [(ngModel)]="form.location"></label>
+        }
+        <label class="col-12">Event link (HTTPS)<input type="url" name="link" class="form-control" maxlength="2048"
+          [required]="form.status === 'published' && form.format === 'online'" [(ngModel)]="form.actionUrl"></label>
+        <div class="col-12 d-flex flex-wrap gap-2">
+          <button class="btn btn-primary" [disabled]="editor.invalid">Save event</button>
+          <button type="button" class="btn btn-outline-secondary" (click)="draft = undefined">Cancel</button>
+        </div>
+      </fieldset>
+    </form>
+    @if (editing; as event) {
+      <section class="card card-soft p-3 mb-4">
+        @if (event.image) { <img [src]="event.image" alt="" class="rounded object-fit-cover mb-2" width="160" height="90"> }
+        <label for="event-image" class="form-label">Event image (JPEG or PNG)</label>
+        <input #image id="event-image" type="file" accept="image/jpeg,image/png" class="form-control" [disabled]="feedback.busy">
+        <div><button type="button" class="btn btn-outline-primary mt-2" [disabled]="feedback.busy"
+          (click)="uploadImage(event, image)">Upload event image</button></div>
+      </section>
+    }
+  }
+  <div class="card card-soft p-3">
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Events table">
+      <table class="table align-middle">
+        <thead><tr><th scope="col">Event</th><th scope="col">Starts (UTC)</th><th scope="col">Format</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
+        <tbody>
+          @for (event of rows; track event._id) {
+            <tr><th scope="row">{{event.title}}</th><td>{{event.startsAt | date:'medium':'UTC'}}</td>
+              <td>{{event.format === 'online' ? 'Online' : 'In person'}}</td>
+              <td><span class="badge bg-secondary" [class.bg-success]="event.status === 'published'" [attr.data-status]="event.status">{{event.status}}</span></td>
+              <td><button type="button" class="btn btn-outline-primary btn-sm" [disabled]="feedback.busy" (click)="open(event)">Edit</button></td>
+            </tr>
+          } @empty { @if (!feedback.busy && !feedback.error) { <tr><td colspan="5">No events yet.</td></tr> } }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>

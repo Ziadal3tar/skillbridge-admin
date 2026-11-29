@@ -1,0 +1,52 @@
+<div class="container-fluid">
+  <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <h4 class="fw-bold mb-0">Lessons Management</h4>
+    <div class="d-flex flex-wrap gap-2">
+      <input class="form-control form-control-sm w-auto" aria-label="Search lessons" [(ngModel)]="searchTerm" placeholder="Search lessons…">
+      <button class="btn btn-primary btn-sm" [disabled]="feedback.busy || !courseId" (click)="open()"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add Lesson</button>
+    </div>
+  </header>
+  <label class="form-label" for="course">Course</label>
+  <select id="course" class="form-select mb-3" [ngModel]="courseId" (ngModelChange)="select($event)" [disabled]="feedback.busy">
+    <option *ngFor="let course of courses" [value]="course._id">{{course.title}}</option>
+  </select>
+  <p *ngIf="feedback.busy" role="status">Loading…</p>
+  <div *ngIf="feedback.error" role="alert" class="alert alert-danger">{{ feedback.error }} <button class="btn btn-link" (click)="load()">Reload list</button></div>
+  <p *ngIf="feedback.message" role="status" class="alert alert-success">{{ feedback.message }}</p>
+  <section *ngIf="form as draft" class="card card-soft p-3 p-md-4 mb-4">
+    <h2 class="h5 mb-3">{{editing ? 'Edit lesson' : 'New lesson draft'}}</h2>
+    <form #editor="ngForm" (ngSubmit)="editor.valid && save(draft)">
+      <fieldset [disabled]="feedback.busy" class="row g-3">
+        <label class="col-md-8">Title<input class="form-control" name="title" [(ngModel)]="draft.title" required maxlength="180"></label>
+        <label class="col-md-4">Position<input class="form-control" type="number" name="position" [(ngModel)]="draft.position" min="1" max="1000000" step="1" required></label>
+        <label class="col-12">Public summary<textarea class="form-control" name="summary" rows="2" maxlength="1000" [(ngModel)]="draft.summary"></textarea></label>
+        <label class="col-12">Private lesson content<textarea class="form-control" name="content" rows="3" maxlength="50000" [(ngModel)]="draft.content"></textarea></label>
+        <label *ngIf="editing" class="col-md-5">Publication status<select class="form-select" name="status" [(ngModel)]="draft.status">
+          <option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option>
+        </select></label>
+        <div class="col-12 d-flex gap-2"><button class="btn btn-primary" [disabled]="editor.invalid || !draft.title.trim()">{{editing ? 'Save changes' : 'Create draft'}}</button>
+        <button type="button" class="btn btn-outline-secondary" (click)="form = undefined">Cancel</button></div>
+      </fieldset>
+    </form>
+    <div class="border-top mt-4 pt-3" *ngIf="editing as current">
+      <label class="form-label" for="material">Private material (PDF or MP4, up to 25 MB)</label>
+      <p *ngIf="current.resourceUrl" class="small">A material is attached.</p>
+      <div class="d-flex flex-wrap gap-2">
+        <input #attachment id="material" type="file" class="form-control w-auto mw-100" accept="application/pdf,video/mp4" (change)="material = attachment.files?.[0]">
+        <button class="btn btn-outline-primary" [disabled]="!material || feedback.busy" (click)="material && upload(material, current)">Upload material</button>
+      </div>
+    </div>
+  </section>
+  <div class="card card-soft p-3"><div class="table-responsive" tabindex="0" role="region" aria-label="Lesson records"><table class="table align-middle table-hover">
+    <thead><tr><th>Position</th><th>Title</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+      @for (row of filteredLessons; track row._id) {
+        <tr><td>{{row.position}}</td><td>{{row.title}}</td>
+          <td><span class="badge" [attr.data-status]="row.status" [class.bg-success]="row.status === 'published'" [class.bg-secondary]="row.status !== 'published'">{{row.status}}</span></td>
+          <td class="text-end"><button class="btn btn-sm btn-outline-primary" [disabled]="feedback.busy" (click)="open(row)">Edit</button></td></tr>
+      } @empty {
+        <tr *ngIf="!feedback.busy && !feedback.error"><td colspan="4" class="text-center py-4">{{courses.length ? 'No lessons found.' : 'Create a course to add lessons.'}}</td></tr>
+      }
+    </tbody>
+  </table></div></div>
+</div>

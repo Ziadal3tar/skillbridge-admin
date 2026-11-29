@@ -1,0 +1,38 @@
+<main class="container-fluid">
+  <header class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+    <h4 class="fw-bold mb-0">Student Results</h4>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+      <input class="form-control form-control-sm w-auto" aria-label="Search student" placeholder="Search student" [(ngModel)]="search">
+      <select class="form-select form-select-sm w-auto" aria-label="Filter by course" [ngModel]="course" (ngModelChange)="course = $event; load()" [disabled]="feedback.busy">
+        <option value="">All courses</option>
+        @for (item of courses; track item._id) { <option [value]="item._id">{{item.title}}</option> }
+      </select>
+      <select class="form-select form-select-sm w-auto" aria-label="Filter by result status" [ngModel]="status" (ngModelChange)="status = $event; load()" [disabled]="feedback.busy">
+        <option value="">All statuses</option><option value="passed">Passed</option><option value="failed">Failed</option><option value="legacy">Status unavailable</option>
+      </select>
+    </div>
+  </header>
+  @if (feedback.busy) { <p role="status">Loading results…</p> }
+  @else if (feedback.error) {
+    <p class="alert alert-danger" role="alert">{{feedback.error}}</p>
+    <button class="btn btn-outline-secondary" (click)="load()">Try again</button>
+  } @else {
+    <div class="row g-3 mb-4">
+      <div class="col-md-4"><div class="card card-soft p-3 text-center"><h6>Total attempts</h6><strong>{{stats.total}}</strong></div></div>
+      <div class="col-md-4"><div class="card card-soft p-3 text-center"><h6>Passed</h6><strong>{{stats.passed}}</strong></div></div>
+      <div class="col-md-4"><div class="card card-soft p-3 text-center"><h6>Average score</h6>
+        <strong>{{stats.average === null ? '—' : (stats.average | number:'1.0-2') + '%'}}</strong></div></div>
+    </div>
+    <div class="card card-soft p-3"><div class="table-responsive" tabindex="0" role="region" aria-label="Quiz results"><table class="table align-middle">
+      <thead><tr><th>Student</th><th>Course</th><th>Quiz</th><th>Score</th><th>Status</th><th>Date</th></tr></thead>
+      <tbody>
+        @for (row of filtered; track row._id) {
+          <tr><td>{{row.studentName}}</td><td>{{row.courseTitle}}</td><td>{{row.quizTitle}}</td>
+            <td>{{row.score}}@if (row.totalQuestions !== null) { /{{row.totalQuestions}} } @if (row.percentage !== null) { · {{row.percentage}}% }</td>
+            <td><span class="badge" [class.bg-success]="row.passed === true" [class.bg-secondary]="row.passed !== true" [attr.data-status]="row.passed === false ? 'failed' : null">{{row.passed === null ? 'Status unavailable' : row.passed ? 'Passed' : 'Failed'}}</span></td>
+            <td>{{(row.takenAt | date:'medium') || '—'}}</td></tr>
+        } @empty { <tr><td colspan="6" class="text-center py-4">No results found.</td></tr> }
+      </tbody>
+    </table></div></div>
+  }
+</main>

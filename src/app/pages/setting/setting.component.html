@@ -1,0 +1,59 @@
+<div class="container-fluid settings-page">
+  <h4 class="fw-bold mb-4">Settings</h4>
+
+  <!-- Profile Settings -->
+  <div class="card card-soft p-3 mb-4">
+    <h5 class="fw-bold mb-3">Profile Settings</h5>
+    <form #editor="ngForm" (ngSubmit)="saveSettings()" (input)="message=''" class="row g-3">
+      <div class="col-md-6">
+        <label for="adminName" class="form-label">Full Name</label>
+        <input id="adminName" name="name" required maxlength="120" type="text" class="form-control" [(ngModel)]="user.name">
+      </div>
+
+      <div class="col-md-6">
+        <label for="adminEmail" class="form-label">Email</label>
+        <input id="adminEmail" name="email" required email maxlength="254" type="email" class="form-control" [(ngModel)]="user.email">
+      </div>
+
+
+
+      <div class="col-md-6 d-flex align-items-end">
+        <button class="btn btn-primary w-100" [disabled]="busy || editor.invalid">Save Profile</button>
+      </div>
+    </form>
+  </div>
+
+  <p role="status">{{message}}</p>
+  <section class="card card-soft p-3 mb-4">
+    <label for="admin-image" class="form-label">Profile image (JPEG or PNG)</label>
+    <input #image id="admin-image" type="file" accept="image/jpeg,image/png" class="form-control" [disabled]="media.busy">
+    <div><button type="button" (click)="upload(image)" [disabled]="media.busy" class="btn btn-primary mt-2">{{media.busy ? 'Uploading…' : 'Upload profile image'}}</button></div>
+    @if (media.message) { <p class="alert alert-success mt-2" role="status">{{media.message}}</p> }
+    @if (media.error) { <p class="alert alert-danger mt-2" role="alert">{{media.error}}</p> }
+  </section>
+  <!-- Appearance -->
+  <div class="card card-soft p-3 mb-4">
+    <h5 class="fw-bold mb-3">Appearance</h5>
+
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div class="form-check form-switch">
+        <input class="form-check-input" type="checkbox" id="darkModeSwitch"
+               [checked]="theme === 'dark'" (change)="toggleTheme()">
+        <label class="form-check-label" for="darkModeSwitch">Dark Mode</label>
+      </div>
+
+      <div>
+        <span id="accent-color-heading" class="form-label mb-1 d-block">Icon accent</span>
+        <div class="d-flex gap-2 flex-wrap" role="group" aria-labelledby="accent-color-heading">
+          <button *ngFor="let color of accentColors" type="button"
+               class="color-circle"
+               [attr.aria-label]="color.label" [attr.aria-pressed]="accentColor === color.value"
+               [ngStyle]="{'background-color': color.value, 'border': accentColor === color.value ? '2px solid var(--text-strong)' : '2px solid transparent'}"
+               (click)="changeAccentColor(color.value)">
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

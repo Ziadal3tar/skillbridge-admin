@@ -1,0 +1,203 @@
+/* ========== CARD STYLE ========== */
+.card-soft {
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  background-color: var(--card-bg);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  }
+}
+
+/* ========== PROGRESS BAR ========== */
+.progress {
+  background-color: var(--progress-bg);
+  border-radius: 8px;
+  height: 8px;
+}
+
+.progress-bar {
+  border-radius: 8px;
+  background-color: var(--icon-bg);
+  transition: width 0.4s ease, background-color 0.3s ease;
+}
+
+/* ========== ACTIVITY ITEM ========== */
+.activity-item {
+  font-size: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--card-border);
+  color: var(--text-color);
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  i {
+    font-size: 1.1rem;
+    margin-right: 6px;
+    color: var(--icon-bg);
+  }
+
+  small {
+    color: var(--text-muted);
+  }
+}
+
+/* ========== SELECT STYLE ========== */
+select.form-select-sm {
+  background-color: var(--select-bg);
+  border-radius: 8px;
+  border-color: var(--card-border);
+  color: var(--text-color);
+  font-size: 14px;
+  transition: all 0.25s ease;
+}
+
+select.form-select-sm:focus {
+  box-shadow: 0 0 0 2px var(--ui-ring);
+  border-color: var(--icon-bg);
+}
+
+/* ========== BUTTON BACK LINK ========== */
+.btn-link {
+  color: var(--link-color);
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: var(--link-hover);
+    text-decoration: underline;
+  }
+
+  i {
+    font-size: 1.1rem;
+  }
+}
+
+/* ========== BADGES ========== */
+.badge {
+  background-color: var(--badge-bg);
+  color: var(--text-color);
+  border: 1px solid var(--card-border);
+  transition: all 0.3s ease;
+}
+
+/* ========== RESPONSIVE DESIGN ========== */
+
+/* الأجهزة المتوسطة (تابلت وما دون) */
+@media (max-width: 992px) {
+  .card-soft {
+    padding: 1.25rem;
+  }
+
+  .d-flex.flex-wrap.align-items-center.justify-content-between {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 0.6rem;
+  }
+
+  select.form-select-sm {
+    width: 100% !important;
+  }
+}
+
+/* الهواتف الصغيرة جدًا */
+@media (max-width: 576px) {
+  .container-fluid {
+    padding: 0.75rem;
+  }
+
+  h4 {
+    font-size: 1.15rem;
+    text-align: center;
+    color: var(--heading-color);
+  }
+
+  p.text-muted {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .card-soft {
+    padding: 1rem;
+    border-radius: 10px;
+    background-color: var(--card-bg);
+  }
+
+  .border.rounded-3.p-3.mb-3 {
+    padding: 0.75rem;
+  }
+
+  .activity-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    font-size: 14px;
+  }
+
+  .activity-item small {
+    font-size: 12px;
+  }
+
+  .progress {
+    height: 6px;
+  }
+
+  select.form-select-sm {
+    width: 100% !important;
+  }
+
+  .btn-link {
+    font-size: 14px;
+  }
+
+  .badge {
+    font-size: 11px;
+    padding: 0.35em 0.6em;
+  }
+}
+
+/* أصغر الهواتف (<=400px) */
+@media (max-width: 400px) {
+  .container-fluid {
+    padding: 0.5rem;
+  }
+
+  h4 {
+    font-size: 1rem;
+  }
+
+  .card-soft {
+    padding: 0.8rem;
+  }
+
+  .activity-item {
+    font-size: 13px;
+  }
+
+  .badge {
+    font-size: 10.5px;
+  }
+}
+
+/* ========== TRANSITIONS ========== */
+.card-soft,
+.badge,
+select,
+.btn-link,
+.activity-item,
+.progress-bar {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+      color: var(--text-color);
+
+}

@@ -1,0 +1,43 @@
+<main class="container-fluid">
+  <header class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h4 class="fw-bold">Quizzes Management</h4>
+    <div class="d-flex flex-wrap gap-2">
+      <input class="form-control form-control-sm w-auto" aria-label="Search quizzes" [(ngModel)]="search" placeholder="Search quizzes">
+      <button class="btn btn-primary btn-sm" (click)="open()" [disabled]="feedback.busy || !courses.length">Add Quiz</button>
+    </div>
+  </header>
+  @if (feedback.busy) { <p role="status">Loading…</p> }
+  @if (feedback.error) { <p role="alert" class="alert alert-danger">{{feedback.error}} <button class="btn btn-link" (click)="load()">Reload list</button></p> }
+  @if (form; as draft) {
+    <form #editor="ngForm" class="card card-soft p-3 mb-4" (ngSubmit)="editor.valid && save(draft)">
+      <h5>New quiz draft</h5>
+      <fieldset class="row g-3" [disabled]="feedback.busy">
+        <label class="col-md-8">Quiz title<input class="form-control" name="title" maxlength="180" [(ngModel)]="draft.title" required></label>
+        <label class="col-md-4">Pass mark (%)<input class="form-control" type="number" name="passPercent" min="1" max="100" [(ngModel)]="draft.passPercent" required></label>
+        <label class="col-md-6">Course<select class="form-select" name="course" aria-label="Course" [ngModel]="draft.courseId" (ngModelChange)="chooseCourse($event)" required>
+          <option value="">Choose a course</option>
+          @for (course of courses; track course._id) { <option [value]="course._id">{{course.title}}</option> }
+        </select></label>
+        <label class="col-md-6">Lesson<select class="form-select" name="lesson" aria-label="Lesson" [(ngModel)]="draft.lessonId" required>
+          <option value="">Choose a lesson</option>
+          @for (lesson of lessons; track lesson._id) { <option [value]="lesson._id">{{lesson.title}}</option> }
+        </select></label>
+        @if (draft.courseId && !lessons.length && !feedback.busy) { <p>Add a lesson to this course first.</p> }
+        <div class="col-12 d-flex gap-2"><button class="btn btn-primary" [disabled]="editor.invalid">Create draft</button>
+          <button type="button" class="btn btn-outline-secondary" (click)="form = undefined">Cancel</button></div>
+      </fieldset>
+    </form>
+  }
+  <div class="card card-soft p-3"><div class="table-responsive" tabindex="0" role="region" aria-label="Quiz records"><table class="table align-middle table-hover">
+    <thead><tr><th>Quiz</th><th>Course</th><th>Lesson</th><th>Pass mark</th><th>Status</th></tr></thead>
+    <tbody>
+      @for (quiz of filtered; track quiz._id) {
+        <tr><td><a [routerLink]="['/quizzes', quiz._id, 'questions']">{{quiz.title}}</a></td>
+          <td>{{quiz.course?.title || 'Unavailable'}}</td><td>{{quiz.lesson?.title || 'Unavailable'}}</td>
+          <td>{{quiz.passPercent}}%</td><td>{{quiz.status}}</td></tr>
+      } @empty {
+        @if (!feedback.busy && !feedback.error) { <tr><td colspan="5" class="py-4 text-center">{{courses.length ? 'No quizzes found.' : 'Create a course and lesson first.'}}</td></tr> }
+      }
+    </tbody>
+  </table></div></div>
+</main>

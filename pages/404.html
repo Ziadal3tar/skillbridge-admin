@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>SkillBridge</title></head>
+<body><a href="/skillbridge-admin/">Open SkillBridge</a>
+<script>
+  const base = "/skillbridge-admin/";
+  if (location.pathname.startsWith(base)) {
+    location.replace(base + "#/" + location.pathname.slice(base.length) + location.search);
+  }
+</script></body></html>

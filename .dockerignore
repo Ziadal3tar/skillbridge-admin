@@ -1,0 +1,12 @@
+**
+!package*.json
+!angular.json
+!tsconfig*.json
+!src
+!src/**
+!scripts
+!scripts/configure-api.mjs
+src/environments/api-base.generated.ts
+**/.env*
+**/*.pem
+**/*.key

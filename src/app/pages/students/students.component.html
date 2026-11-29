@@ -1,0 +1,13 @@
+<div class="container-fluid">
+<h4 class="fw-bold mb-3">{{ role === 'student' ? 'Students' : 'Instructors' }}</h4>
+<form class="d-flex flex-wrap align-items-end gap-2 mb-3" (ngSubmit)="load(1)">
+<label>Search by name or email<input class="form-control" name="search" maxlength="120" [(ngModel)]="search"></label>
+<label>Account status<select class="form-select" name="status" [(ngModel)]="status" (change)="load(1)"><option value="">All accounts</option><option value="active">Active</option><option value="suspended">Suspended</option></select></label>
+<button class="btn btn-primary">Search</button></form>
+<div class="card card-soft p-3">
+@if (loading) { <p role="status">Loading accounts…</p> } @else if (error) { <p role="alert">{{error}}</p> } @else {
+<div class="table-responsive" tabindex="0" role="region" aria-label="Account directory"><table class="table table-hover align-middle"><thead><tr><th>Name</th><th>Email</th><th>Status</th><th>Joined</th></tr></thead><tbody>
+@for (p of rows; track p._id) { <tr><td><a [routerLink]="['/' + role + 's', p._id]">{{p.name}}</a></td><td>{{p.email}}</td><td><span class="badge" [attr.data-status]="p.status" [class.bg-success]="p.status==='active'" [class.bg-secondary]="p.status!=='active'">{{p.status}}</span></td><td>{{p.createdAt | date}}</td></tr> }
+@empty { <tr><td colspan="4">No matching accounts.</td></tr> }</tbody></table></div>
+<div class="d-flex flex-wrap gap-2 align-items-center"><button class="btn btn-outline-secondary btn-sm" [disabled]="page <= 1" (click)="load(page-1)">Previous</button><span>Page {{page}} · {{total}} accounts</span><button class="btn btn-outline-secondary btn-sm" [disabled]="page*limit >= total" (click)="load(page+1)">Next</button></div>
+}</div></div>

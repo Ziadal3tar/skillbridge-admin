@@ -1,0 +1,9 @@
+main { place-items: center; background: var(--bg); }
+form { width: min(100%, 26rem); color: var(--heading-color); border: 1px solid var(--card-border); }
+.brand { font-size: 1.1rem; font-weight: 700; color: var(--icon-bg); }
+input { background: var(--select-bg); color: var(--text-color); border-color: var(--card-border); }
+
+
+main { background: radial-gradient(ellipse at 10% 15%, var(--ui-ring), transparent 60%), radial-gradient(ellipse at 90% 85%, var(--ui-gold-wash), var(--bg) 70%); }
+form { border-radius: 1.35rem !important; }
+

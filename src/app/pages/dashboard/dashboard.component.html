@@ -1,0 +1,133 @@
+<div class="container-fluid">
+  @if(error){<p role="alert">{{error}}</p>} @else if(!report){<p role="status">Loading dashboard…</p>}
+  <div [hidden]="!report"><header class="dashboard-intro">
+    <div><h1>Dashboard</h1><p>Track your courses and how students are progressing.</p></div>
+    <div class="d-flex gap-2 flex-wrap"><a routerLink="/courses" class="btn btn-light">Manage courses</a>
+      <a routerLink="/events" class="btn btn-outline-light">Manage events</a></div>
+  </header>
+  <p class="text-muted mb-3 small">All-time totals include suspended accounts and all content statuses. Quiz totals count submitted attempts, including historical results.</p>
+  <div class="row g-3 g-md-4 mb-3">
+<div class="col-12 col-sm-6 col-md-3" *ngFor="let c of statCards">
+      <div class="card card-soft stat-card p-3 h-100">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi" [ngClass]="c.icon"></i>
+            <span class="fw-semibold fs-5">{{ c.value }}</span>
+          </div>
+
+        </div>
+        <h6 class="stat-label fw-bold">{{ c.title  }}</h6>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts + Recent -->
+  <div class="row g-3 g-md-4 Charts">
+    <div class="col-12 col-xl-8">
+      <div class="card card-soft p-3 h-100">
+<div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+  <h6 class="m-0">New student accounts · six 7-day periods ending today (UTC)</h6>
+        </div>
+        <div style="height:300px"><canvas id="studentsChart" role="img" aria-label="New student accounts by week"></canvas></div>
+      </div>
+    </div>
+
+    <div class="col-12 col-xl-4 Recent">
+      <div class="card card-soft p-3 h-100">
+        <h6 class="mb-3">Recent Courses · latest 5</h6>@if(!report?.recentCourses?.length){<p>No courses yet.</p>}
+        <div class="table-responsive">
+          <table class="table table-sm align-middle table-nowrap">
+            <thead><tr><th>Course</th><th>Lessons</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let r of report?.recentCourses">
+                <td>{{ r.title }}</td>
+                <td>{{ r.lessons }}</td>
+                <td>
+                  <span class="badge" [attr.data-status]="r.status" [class.bg-success]="r.status==='published'"
+                        [class.bg-secondary]="r.status!=='published'">{{ r.status }}</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Categories bar + Top instructors -->
+    <div class="col-12 col-xxl-6">
+      <div class="card card-soft p-3 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h6 class="m-0">Courses by Category</h6>
+          <small>All content statuses</small>
+        </div>
+        @if(!report?.categories?.length){<p>No categories yet.</p>}<div style="height:260px"><canvas id="coursesBar" role="img" aria-label="Course count by category"></canvas></div>
+      </div>
+    </div>
+
+    <div class="col-12 col-xxl-6">
+      <div class="card card-soft p-3 h-100">
+        <h6 class="mb-3">Top Instructors by assigned course count</h6>@if(!report?.instructors?.length){<p>No assigned instructors.</p>}
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0 table-nowrap">
+            <thead><tr><th>Instructor</th><th>Courses</th><th>Enrollments</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let t of report?.instructors">
+                <td><a [routerLink]="['/instructors',t._id]">{{ t.name }}</a></td><td>{{ t.courses }}</td><td>{{ t.enrollments }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <section class="col-12">
+      <div class="card card-soft p-3">
+        <h6 class="mb-3">Top Rated Courses</h6>
+        @if (topRated | async; as state) {
+          @if (state.loading) { <p role="status">Loading ratings…</p> }
+          @else if (state.error) { <p role="alert">Unable to load course ratings.</p> }
+          @else {
+            @for (course of state.courses; track course._id) {
+              <div class="d-flex flex-wrap justify-content-between gap-2 py-2 border-bottom">
+                <p>{{course.title}}</p>
+                <p>{{course.averageRating | number:'1.1-1'}} / 5 · {{course.totalReviews}} {{course.totalReviews === 1 ? 'review' : 'reviews'}}</p>
+              </div>
+            } @empty { <p>No rated courses yet.</p> }
+          }
+        }
+      </div>
+    </section>
+
+    <!-- Latest quiz results -->
+    <div class="col-12">
+      <div class="card card-soft p-3">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h6 class="m-0">Latest Quiz Results</h6>@if(!report?.results?.length){<p>No submitted attempts.</p>}
+          <div class="d-flex gap-2">
+            <a class="btn btn-sm btn-primary" routerLink="/results">View all results</a>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr><th>Student</th><th>Quiz</th><th>Score</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let r of report?.results">
+                <td>{{ r.studentName }}</td>
+                <td>{{ r.quizTitle }}</td>
+                <td>{{r.score}}@if(r.totalQuestions !== null){/{{r.totalQuestions}}} @if(r.percentage !== null){ · {{r.percentage}}% }</td>
+                <td>
+                  <span class="badge" [class.bg-success]="r.passed===true" [class.bg-secondary]="r.passed!==true">{{r.passed===null?'Historical':r.passed?'Passed':'Failed'}}</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</div>

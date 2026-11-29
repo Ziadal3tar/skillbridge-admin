@@ -1,0 +1,27 @@
+<main class="container-fluid">
+  <header class="management-header"><div><h1>Student feedback</h1>
+    <p>Choose which reviews appear on the homepage. Course reviews and ratings stay visible on their course pages.</p></div></header>
+  @if (feedback.busy) { <p role="status">Saving or loading feedback…</p> }
+  @if (feedback.message) { <p role="status" class="alert alert-success">{{feedback.message}}</p> }
+  @if (feedback.error) { <p role="alert" class="alert alert-danger">{{feedback.error}}
+    <button class="btn btn-link" (click)="load()">Reload feedback</button></p> }
+  <div class="card card-soft p-3">
+    <div class="table-responsive" tabindex="0" role="region" aria-label="Review visibility">
+      <table class="table align-middle">
+        <thead><tr><th scope="col">Course</th><th scope="col">Rating</th><th scope="col">Comment</th><th scope="col">Homepage visibility</th></tr></thead>
+        <tbody>
+          @for (row of rows; track row._id) {
+            <tr><th scope="row">{{row.course.title}}</th><td class="text-nowrap">{{row.rating}} / 5</td>
+              <td class="text-break">{{row.comment}}</td><td>
+                <select #choice class="form-select" style="min-width: 10rem" [attr.aria-label]="'Homepage visibility for ' + row.course.title"
+                  [disabled]="feedback.busy" [value]="row.homeVisibility" (change)="set(row, choice.value, choice)">
+                  <option value="automatic">Automatic</option><option value="featured">Featured</option><option value="hidden">Hidden</option>
+                </select>
+              </td>
+            </tr>
+          } @empty { @if (!feedback.busy && !feedback.error) { <tr><td colspan="4">No eligible course reviews yet.</td></tr> } }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>

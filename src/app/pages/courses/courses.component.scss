@@ -1,0 +1,161 @@
+/* ========== BASE CARD ========== */
+h4{
+  color: var(--text-color);
+
+}
+.card-soft {
+  background-color: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+/* ========== TABLE STYLING ========== */
+.table {
+  background-color: var(--table-bg);
+  color: var(--text-color);
+  border-radius: 10px;
+  transition: all 0.3s ease;
+
+  th {
+    font-weight: 600;
+    color: var(--text-strong);
+    white-space: nowrap; /* ✅ يمنع انقسام النصوص الطويلة */
+    background-color: var(--table-bg);
+  }
+
+  td {
+    vertical-align: middle;
+    white-space: nowrap;
+    background-color: var(--table-bg);
+  color: var(--text-color);
+
+  }
+
+  tbody tr:hover {
+    background-color: var(--table-hover);
+    background-color: var(--table-bg);
+  }
+}
+
+/* ✅ اجعل الجدول قابلاً للتمرير أفقياً بدل كسره */
+.table-responsive {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 10px;
+}
+
+/* ========== BUTTONS ========== */
+.btn-outline-primary,
+.btn-outline-danger {
+  border-width: 1.5px;
+  transition: 0.2s;
+}
+
+.btn-outline-primary:hover {
+  background-color: var(--icon-bg);
+  color: #fff !important;
+}
+
+.btn-outline-danger:hover {
+  background-color: #ef4444;
+  color: #fff !important;
+}
+
+/* ========== RESPONSIVE DESIGN ========== */
+@media (max-width: 992px) {
+  /* ✅ اجعل العناصر العلوية فوق بعضها */
+  .d-flex.flex-wrap {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.75rem;
+  }
+
+  /* المدخلات والأزرار تأخذ العرض الكامل */
+  .form-control-sm,
+  .btn-sm {
+    width: 100% !important;
+  }
+
+  .d-flex.flex-wrap.gap-2 {
+    flex-direction: column;
+  }
+
+  /* تقليل حجم الخط في الجدول */
+  .table {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 576px) {
+  /* ✅ الهواتف الصغيرة جدًا */
+  .container-fluid {
+    padding: 0.75rem;
+  }
+
+  h4 {
+    font-size: 1.1rem;
+    text-align: center;
+  }
+
+  .table {
+    font-size: 13px;
+  }
+
+  .table-responsive {
+    margin-top: 0.5rem;
+  }
+
+  /* اجعل الأزرار داخل الجدول بحجم أصغر */
+  .btn-sm {
+    padding: 0.25rem 0.45rem;
+    font-size: 0.8rem;
+  }
+
+  .modal-dialog {
+    margin: 0.75rem;
+  }
+
+  .modal-content {
+    border-radius: 10px;
+    background-color: var(--card-bg);
+    color: var(--text-color);
+  }
+
+  .modal-body {
+    padding: 0.75rem 1rem;
+  }
+
+  label.form-label {
+    font-size: 0.9rem;
+    color: var(--text-strong);
+  }
+
+  input.form-control,
+  select.form-select {
+    font-size: 0.9rem;
+    background-color: var(--select-bg);
+    color: var(--text-color);
+    border-color: var(--card-border);
+  }
+
+  /* ✅ في الهواتف الصغيرة جدًا اجعل الجدول تمريري أفقيًا */
+  table.table {
+    min-width: 600px;
+  }
+
+  /* الحاوية العلوية (العنوان + البحث + الزر) */
+  .d-flex.flex-wrap.justify-content-between {
+    flex-direction: column;
+    align-items: stretch !important;
+  }
+
+  .d-flex.flex-wrap.gap-2 {
+    width: 100%;
+  }
+
+  .form-control-sm {
+    width: 100% !important;
+  }
+}

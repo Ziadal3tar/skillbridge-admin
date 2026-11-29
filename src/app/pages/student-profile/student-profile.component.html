@@ -1,0 +1,19 @@
+<div class="container-fluid"><a [routerLink]="['/' + role + 's']">Back to {{role}}s</a>
+@if (loading) { <p role="status">Loading profile…</p> } @if (error) { <p class="alert alert-warning" role="alert">{{error}}</p> }
+@if (profile && form) {
+<section class="card card-soft p-3 my-3"><h4>{{profile.user.name}}</h4><p>{{profile.user.role}} · {{profile.user.status}}</p>
+<form #editor="ngForm" class="row g-3" (ngSubmit)="save()" (input)="saved=false" (change)="saved=false">
+<label class="col-md-5">Full name<input class="form-control" name="name" required maxlength="120" [(ngModel)]="form.name"></label>
+<label class="col-md-4">Email<input class="form-control" name="email" type="email" email required maxlength="254" [(ngModel)]="form.email"></label>
+<label class="col-md-3">Status<select aria-label="Status" class="form-select" name="status" [(ngModel)]="form.status"><option value="active">Active</option><option value="suspended">Suspended</option></select></label>
+<div><button class="btn btn-primary" [disabled]="saving || editor.invalid">{{saving ? 'Saving…' : 'Save changes'}}</button></div></form>
+@if(saved){<p class="mt-2 mb-0" role="status">Account saved.</p>}</section>
+<section class="card card-soft p-3 mb-3"><h5>{{ role === 'student' ? 'Enrolled courses' : 'Assigned courses' }}</h5>
+@if(role === 'instructor'){<p>{{profile.totalEnrollments}} total enrollments across assigned courses</p>}
+<div class="table-responsive"><table class="table align-middle"><thead><tr><th>Course</th><th>Status</th><th>{{role==='student'?'Progress':'Enrollments'}}</th></tr></thead><tbody>
+@if(role==='student') { @for (row of profile.enrollments; track row.courseId) { <tr><td>{{row.title}}</td><td>{{row.status}}</td><td>@if(row.progress){ {{row.progress.percent}}% · {{row.progress.completedLessons}}/{{row.progress.totalLessons}} lessons } @else { Unavailable }</td></tr> } @empty { <tr><td colspan="3">No enrollments yet.</td></tr> } }
+@else { @for (row of profile.courses; track row._id) { <tr><td>{{row.title}}</td><td>{{row.status}}</td><td>{{row.enrollments}}</td></tr> } @empty { <tr><td colspan="3">No assigned courses.</td></tr> } }
+</tbody></table></div></section>
+@if(role==='student'){<section class="card card-soft p-3"><h5>Latest quiz attempts</h5><div class="table-responsive"><table class="table"><thead><tr><th>Quiz</th><th>Course</th><th>Score</th><th>Submitted</th></tr></thead><tbody>
+@for(r of profile.attempts; track r._id){<tr><td>{{r.quizTitle}}</td><td>{{r.courseTitle}}</td><td>{{r.score}}@if(r.totalQuestions !== null){/{{r.totalQuestions}}} @if(r.percentage !== null){ · {{r.percentage}}% }</td><td>{{r.takenAt | date:'medium'}}</td></tr>} @empty {<tr><td colspan="4">No submitted attempts.</td></tr>}</tbody></table></div></section>}
+}</div>
