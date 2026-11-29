@@ -17,6 +17,11 @@ import { ContentFeedback } from '../../services/content.service';
 export class SettingComponent {
   private auth = inject(AuthService);
   user = { name: this.auth.user()?.name ?? '', email: this.auth.user()?.email ?? '' };
+  verifyMailbox(password: string, code: string) {
+    this.http.post<{message:string}>(apiBaseUrl + '/auth/verify-mailbox',{password,code}).subscribe({
+      next: result => this.keyMessage = result.message, error: err => this.keyMessage = err.error?.message || 'Unable to verify mailbox.'
+    });
+  }
   private readonly http = inject(HttpClient);
   keyMessage = '';
   keyBusy = false;

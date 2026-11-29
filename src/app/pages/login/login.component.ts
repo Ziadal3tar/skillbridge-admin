@@ -18,6 +18,11 @@ export class LoginComponent {
   recovery = false;
   recoveryKey = '';
   recovering = false;
+  requestEmailKey() {
+    this.http.post<{message:string}>(apiBaseUrl + '/auth/request-recovery',{email:this.email}).subscribe({
+      next: result => this.error = result.message, error: err => this.error = err.error?.message || 'Unable to deliver email.'
+    });
+  }
   private readonly http = inject(HttpClient);
   resetPassword() {
     if (this.recovering) return;

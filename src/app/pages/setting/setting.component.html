@@ -62,5 +62,7 @@
 <p>Save this single-use key privately. Generating another replaces the previous key.</p>
 <label>Current password<input #current type="password" class="form-control" autocomplete="current-password"></label>
 <button class="btn btn-primary mt-2" [disabled]="keyBusy" (click)="createKey(current)">Generate recovery key</button>
+<label>Mailbox verification code<input #mailCode class="form-control" autocomplete="one-time-code"></label>
+<button class="btn btn-link" (click)="verifyMailbox(current.value,mailCode.value)">{{mailCode.value ? 'Confirm email code' : 'Send email verification'}}</button>
 @if (keyMessage) { <p role="status" class="text-break">{{keyMessage}}</p> }
 </details>

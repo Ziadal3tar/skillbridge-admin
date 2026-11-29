@@ -3,6 +3,7 @@
     <form (submit)="$event.preventDefault(); resetPassword()" class="card p-4">
       <h1>Recover account</h1>
       <label>Email<input class="form-control" type="email" name="email" [(ngModel)]="email" required></label>
+      <button class="btn btn-link" type="button" [disabled]="!email" (click)="requestEmailKey()">Email me a recovery key</button>
       <label>Private recovery key<input class="form-control" name="key" type="password" [(ngModel)]="recoveryKey" required></label>
       <label>New password<input class="form-control" type="password" name="newPassword" [(ngModel)]="password" minlength="16" required autocomplete="new-password"></label>
       @if(error){<p role="alert">{{error}}</p>}
