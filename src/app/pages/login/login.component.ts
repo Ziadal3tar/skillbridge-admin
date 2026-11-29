@@ -1,3 +1,5 @@
+import { HttpClient } from '@angular/common/http';
+import { apiBaseUrl } from '../../../environments/environment';
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -13,8 +15,23 @@ import { AuthService } from '../../services/auth.service';
 export class LoginComponent {
   readonly session = inject(AuthService);
   private readonly router = inject(Router);
+  recovery = false;
+  recoveryKey = '';
+  recovering = false;
+  private readonly http = inject(HttpClient);
+  resetPassword() {
+    if (this.recovering) return;
+    this.recovering = true;
+    this.http.post(apiBaseUrl + '/auth/recover', { email: this.email, password: this.password, recoveryKey: this.recoveryKey })
+      .pipe(finalize(() => this.recovering = false)).subscribe({
+        next: () => { this.recovery = false; this.recoveryKey = ''; this.password = ''; this.error = ''; this.session.notice.set('Password updated. Sign in again.'); },
+        error: err => this.error = err.error?.message || 'Unable to reset password.'
+      });
+  }
   email = '';
   password = '';
+  code = '';
+  needsCode = false;
   error = '';
   busy = false;
 
@@ -23,9 +40,10 @@ export class LoginComponent {
     this.error = '';
     this.session.notice.set('');
     this.busy = true;
-    this.session.login(this.email, this.password).pipe(finalize(() => this.busy = false)).subscribe({
+    this.session.login(this.email, this.password, this.code).pipe(finalize(() => this.busy = false)).subscribe({
       next: () => void this.router.navigateByUrl('/'),
       error: err => {
+        if (err.error?.requiresOtp) this.needsCode = true;
         this.error = err.status === 403 ? 'Administrator access is required for this dashboard.'
           : err.status === 0 ? 'Unable to reach SkillBridge. Try again shortly.'
           : err.error?.message || 'Unable to sign in. Please try again.';

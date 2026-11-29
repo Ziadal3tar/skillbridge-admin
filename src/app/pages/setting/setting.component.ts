@@ -1,3 +1,5 @@
+import { HttpClient } from '@angular/common/http';
+import { apiBaseUrl } from '../../../environments/environment';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../services/auth.service';
 import { Component, inject } from '@angular/core';
@@ -15,6 +17,17 @@ import { ContentFeedback } from '../../services/content.service';
 export class SettingComponent {
   private auth = inject(AuthService);
   user = { name: this.auth.user()?.name ?? '', email: this.auth.user()?.email ?? '' };
+  private readonly http = inject(HttpClient);
+  keyMessage = '';
+  keyBusy = false;
+  createKey(input: HTMLInputElement) {
+    if (!input.value || this.keyBusy) return;
+    this.keyBusy = true;
+    this.http.post<{key:string}>(apiBaseUrl + '/auth/recovery-key', {password:input.value}).subscribe({
+      next: result => { this.keyMessage = result.key; this.keyBusy = false; input.value = ''; },
+      error: err => { this.keyMessage = err.error?.message || 'Unable to create key'; this.keyBusy = false; }
+    });
+  }
   busy = false;
   message = '';
   readonly media = new ContentFeedback();

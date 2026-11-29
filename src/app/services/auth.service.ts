@@ -49,8 +49,8 @@ export class AuthService {
     }, expires - Date.now()));
   }
 
-  login(email: string, password: string) {
-    return this.http.post<{ token: string; user: Account }>(apiBaseUrl + '/auth/login', { email, password }).pipe(
+  login(email: string, password: string, code = '') {
+    return this.http.post<{ token: string; user: Account }>(apiBaseUrl + '/auth/login', { email, password, code }).pipe(
       tap(session => {
         this.clear();
         if (session.user.role !== 'admin') throw new HttpErrorResponse({ status: 403 });

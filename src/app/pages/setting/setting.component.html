@@ -57,3 +57,10 @@
   </div>
 
 </div>
+
+<details class="card p-3 my-3"><summary>Account recovery key</summary>
+<p>Save this single-use key privately. Generating another replaces the previous key.</p>
+<label>Current password<input #current type="password" class="form-control" autocomplete="current-password"></label>
+<button class="btn btn-primary mt-2" [disabled]="keyBusy" (click)="createKey(current)">Generate recovery key</button>
+@if (keyMessage) { <p role="status" class="text-break">{{keyMessage}}</p> }
+</details>
