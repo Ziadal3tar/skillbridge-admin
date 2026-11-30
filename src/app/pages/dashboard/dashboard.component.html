@@ -6,32 +6,26 @@
       <a routerLink="/events" class="btn btn-outline-light">Manage events</a></div>
   </header>
   <p class="text-muted mb-3 small">All-time totals include suspended accounts and all content statuses. Quiz totals count submitted attempts, including historical results.</p>
-  <div class="row g-3 g-md-4 mb-3">
-<div class="col-12 col-sm-6 col-md-3" *ngFor="let c of statCards">
+  <div class="metric-grid mb-3">
+<div class="metric-cell" *ngFor="let c of statCards">
       <a class="card card-soft stat-card p-3 h-100 text-decoration-none" [routerLink]="destinations[c.key] || '/report'" [queryParams]="destinations[c.key] ? {} : {metric:c.key}">
-        <div class="d-flex align-items-center justify-content-between mb-2">
-          <div class="d-flex align-items-center gap-2">
-            <i class="bi" [ngClass]="c.icon"></i>
-            <span class="fw-semibold fs-5">{{ c.value }}</span>
-          </div>
-
-        </div>
-        <h6 class="stat-label fw-bold">{{ c.title  }}</h6>
+        <div class="metric-heading"><span class="stat-label">{{ c.title }}</span><i class="bi" [ngClass]="c.icon" aria-hidden="true"></i></div>
+        <strong class="metric-value">{{ c.value }}</strong>
       </a>
     </div>
   </div>
 
-  <section class="card card-soft p-3 mb-3">
-    <h2 class="h5">Enrollment progress</h2>
+  <section class="card card-soft p-3 mb-3 activity-panel">
+    <div class="activity-header"><h2 class="h5">Enrollment progress</h2>
     <label>Enrollment date <select #period class="form-select" (change)="days.next(period.value)">
       <option value="0">All time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option>
-    </select></label>
+    </select></label></div>
     @if(activity | async; as state){
       @if(state.data;as data){
         <div class="d-flex flex-wrap gap-3 my-3">@for(s of ['notStarted','inProgress','completed'];track s){
           <a class="btn btn-outline-primary" routerLink="/report" [queryParams]="{metric:'enrollments',state:s,days:days.value}">{{progressLabels[s]}} · {{data.activity[s] || 0}}</a>
         }</div><h3 class="h6">Course publication · all time</h3><p>Students see published courses in the catalog.</p>
-        <div class="d-flex gap-3 flex-wrap">@for(s of ['published','draft','archived']; track s){<a routerLink="/courses" [queryParams]="{status:s}">{{s}} · {{data.statuses[s] || 0}}</a>}</div>
+        <div class="publication-links">@for(s of ['published','draft','archived']; track s){<a routerLink="/courses" [queryParams]="{status:s}">{{s}} · {{data.statuses[s] || 0}}</a>}</div>
       } @else if(state.error){ <p role="alert">Unable to load enrollment progress.</p> } @else {<p role="status">Loading progress…</p>}
     }
   </section>

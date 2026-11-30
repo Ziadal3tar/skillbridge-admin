@@ -72,7 +72,7 @@ export class SettingComponent {
   readonly accentColors = [
     { label: 'Terracotta', value: 'var(--ui-accent)' },
     { label: 'Sand', value: 'var(--ui-gold)' },
-    { label: 'Brown', value: 'var(--sidebar)' }
+    { label: 'Forest', value: 'var(--sidebar)' }
   ];
   accentColor = this.accentColors.find(color => color.value === localStorage.getItem('accent'))?.value ?? this.accentColors[0].value;
 

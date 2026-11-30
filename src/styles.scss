@@ -45,44 +45,44 @@ html, body {
   --ui-ring: #a64b3638;
   --ui-focus: #a64b36;
   --ui-shadow-color: #38282018;
-  --ui-chart-line: #a64b36;
-  --ui-chart-fill: #a64b3629;
+  --ui-chart-line: #336c58;
+  --ui-chart-fill: #336c5824;
   --ui-chart-bar: #9b6129;
-  --bg: #fbf7f2;
-  --sidebar: #382820;
-  --card-border: #e4d5c9;
+  --bg: #f5f7f4;
+  --sidebar: #193932;
+  --card-border: #d4dfd8;
   --icon-bg: var(--ui-accent);
-  --heading-color: #382820;
-  --text-color: #4a362d;
-  --text-strong: #382820;
-  --table-hover: #f6ede4;
-  --ui-soft: #f3e5d7;
+  --heading-color: #1e3731;
+  --text-color: #334941;
+  --text-strong: #1e3731;
+  --table-hover: #f1f5f0;
+  --ui-soft: #e9efea;
   --ui-link: var(--ui-accent);
-  --ui-muted: #6d584c;
-  --ui-gradient: linear-gradient(120deg, #382820, #773728);
-  --ui-shadow: 0 10px 27px var(--ui-shadow-color);
+  --ui-muted: #52655b;
+  --ui-gradient: linear-gradient(115deg, #183b33, #345c4c);
+  --ui-shadow: 0 2px 5px #19393208, 0 8px 24px #19393208;
   --ui-radius: 1rem;
 }
 body.dark-mode {
   color-scheme: dark;
-  --heading-color: #fff2e6;
-  --text-color: #f5e6db;
-  --text-strong: #fff2e6;
+  --heading-color: #f4f7ef;
+  --text-color: #e5ede4;
+  --text-strong: #f4f7ef;
   --ui-focus: #eac586;
   --ui-ring: #eac58650;
   --ui-chart-line: #f2a891;
   --ui-chart-fill: #f2a89135;
   --ui-chart-bar: var(--ui-gold);
-  --bg: #231913;
-  --sidebar: #2d2019;
-  --card-bg: #35261f;
-  --card-border: #675144;
-  --table-bg: #35261f;
-  --table-hover: #463228;
-  --select-bg: #2a1e18;
-  --ui-soft: #4e362a;
+  --bg: #151d1a;
+  --sidebar: #172a25;
+  --card-bg: #202c27;
+  --card-border: #46594e;
+  --table-bg: #202c27;
+  --table-hover: #2f4037;
+  --select-bg: #19241f;
+  --ui-soft: #314238;
   --ui-link: #f2baaa;
-  --ui-muted: #dbc5b7;
+  --ui-muted: #bfcec2;
   --ui-shadow: 0 10px 27px rgb(0 0 0 / 18%);
 }
 body {
@@ -161,3 +161,12 @@ body .table tbody tr:hover > * { background: var(--table-hover); }
 .dark-mode .btn-outline-secondary { color: var(--ui-muted); border-color: var(--card-border); }
 .dark-mode .btn-outline-secondary:hover { background: var(--ui-soft); color: var(--heading-color); }
 .badge[data-status='hidden'] { background: #69564b !important; }
+
+body { font-variant-numeric: tabular-nums; }
+.content .card-soft:not(a):hover { transform: none; }
+.content header > h4, .settings-page > h4 { font-size: clamp(1.5rem, 2.3vw, 2.15rem); line-height: 1.18; }
+body.dark-mode { --bs-body-color: var(--text-color); --bs-body-bg: var(--card-bg); --bs-border-color: var(--card-border); }
+.dark-mode .list-group { --bs-list-group-bg: var(--card-bg); --bs-list-group-color: var(--text-color); --bs-list-group-border-color: var(--card-border); }
+.content summary { cursor: pointer; color: var(--ui-link); font-weight: 650; }
+.content details > summary { padding-block: .45rem; }
+.content form .form-control, .content form .form-select { margin-top: .25rem; }
