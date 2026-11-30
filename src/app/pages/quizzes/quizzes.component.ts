@@ -1,4 +1,5 @@
 import { Component, Input, inject } from '@angular/core';
+import { QuizQuestionsComponent } from '../quiz-questions/quiz-questions.component';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -6,7 +7,7 @@ import { ContentFeedback, ContentService, Course, Lesson } from '../../services/
 import { QuizService } from '../../services/quiz.service';
 
 @Component({
-  selector:'app-quizzes', standalone: true, imports: [FormsModule, RouterLink],
+  selector:'app-quizzes', standalone: true, imports: [FormsModule, RouterLink, QuizQuestionsComponent],
   templateUrl: './quizzes.component.html', styleUrl: './quizzes.component.scss'
 })
 export class QuizzesComponent {
@@ -18,6 +19,7 @@ export class QuizzesComponent {
   courses: Course[] = [];
   lessons: Lesson[] = [];
   @Input() fixedCourse = '';
+  selectedQuiz = '';
   search = '';
   form?: { title: string; courseId: string; lessonId: string; passPercent: number };
 
@@ -47,7 +49,9 @@ export class QuizzesComponent {
   save(form: NonNullable<QuizzesComponent['form']>) {
     return this.feedback.run(async () => {
       const quiz = await firstValueFrom(this.api.create(form));
-      void this.router.navigate(['/quizzes', quiz._id, 'questions']);
+      this.form = undefined;
+      if (this.fixedCourse) this.selectedQuiz = quiz._id;
+      else void this.router.navigate(['/quizzes', quiz._id, 'questions']);
     });
   }
 }

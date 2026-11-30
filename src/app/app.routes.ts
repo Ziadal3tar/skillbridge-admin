@@ -21,6 +21,7 @@ export const routes: Routes = [
     canActivateChild: [authGuard],
     children: [
       { path: '', component: DashboardComponent },
+      { path: 'report', loadComponent: () => import('./pages/dashboard/report-rows.component').then(m => m.ReportRowsComponent) },
       { path: 'courses', component: CoursesComponent },
       { path: 'lessons', component: LessonsComponent },
       { path: 'quizzes', component: QuizzesComponent },

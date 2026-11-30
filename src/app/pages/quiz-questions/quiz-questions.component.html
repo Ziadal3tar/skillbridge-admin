@@ -1,5 +1,5 @@
 <main class="container-fluid">
-  <a routerLink="/quizzes">← Quizzes</a>
+  @if(quizId){<button class="btn btn-link" (click)="closed.emit()">← Course quizzes</button>} @else {<a routerLink="/quizzes">← Quizzes</a>}
   @if (feedback.busy) { <p role="status">Loading…</p> }
   @if (feedback.error) { <p role="alert" class="alert alert-danger">{{feedback.error}} <button class="btn btn-link" (click)="load()">Reload quiz</button></p> }
   @if (feedback.message) { <p role="status" class="alert alert-success">{{feedback.message}}</p> }
@@ -7,7 +7,8 @@
     <header class="d-flex flex-wrap align-items-center justify-content-between gap-2 my-3">
       <h4 class="fw-bold mb-0">{{current.title}} <small class="text-muted">· {{current.status}}</small></h4>
       <div class="d-flex flex-wrap gap-2">
-        @if (current.status !== 'published') { <button class="btn btn-success" [disabled]="feedback.busy" (click)="setStatus(current, 'published')">Publish quiz</button> }
+        @if(!current.questions.length){<span>Add a question before publishing.</span>}
+        @if (current.status !== 'published') { <button class="btn btn-success" [disabled]="feedback.busy || !current.questions.length" (click)="setStatus(current, 'published')">Publish quiz</button> }
         @if (current.status !== 'archived') { <button class="btn btn-outline-secondary" [disabled]="feedback.busy" (click)="setStatus(current, 'archived')">Archive quiz</button> }
       </div>
     </header>

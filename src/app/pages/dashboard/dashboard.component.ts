@@ -35,7 +35,9 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
   error = '';
   private api = inject(AdminService);
   private destroy = inject(DestroyRef);
-  statCards: { title: string; icon: string; value: number }[] = [];
+  readonly destinations: Record<string,string> = {courses:'/courses', students:'/students', quizzes:'/quizzes', attempts:'/results'};
+  readonly progressLabels: Record<string,string> = {notStarted:'Not started', inProgress:'In progress', completed:'Completed'};
+  statCards: { key: string; title: string; icon: string; value: number }[] = [];
   private lineChart?: Chart;
   private barChart?: Chart;
   private observer?: MutationObserver;
@@ -49,7 +51,7 @@ export class DashboardComponent implements AfterViewInit, OnDestroy {
           ['Lessons','lessons','bi-play-btn'], ['Quizzes','quizzes','bi-question-circle'],
           ['Enrollments','enrollments','bi-journal'], ['Submitted attempts','attempts','bi-check2-square'],
           ['Completed lessons','completions','bi-check2-circle'], ['Unique quiz students','quizStudents','bi-person-check']
-        ].map(([title,key,icon]) => ({ title, icon, value: data.totals[key] }));
+        ].map(([title,key,icon]) => ({ key, title, icon, value: data.totals[key] }));
         this.renderCharts();
       },
       error: () => this.error = 'Unable to load dashboard reports.'

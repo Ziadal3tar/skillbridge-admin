@@ -15,28 +15,53 @@
     <h2 class="h5 mb-3">{{editing ? 'Edit course' : 'New course draft'}}</h2>
     @if(editing; as course){
       <nav aria-label="Course editor" class="d-flex flex-wrap gap-2 mb-3">
-        @for(tab of ['details','lessons','quizzes'];track tab){<button type="button" class="btn btn-outline-secondary" [attr.aria-pressed]="panel === tab" (click)="panel=tab">{{tab | titlecase}}</button>}
+        @for(tab of ['details','lessons','quizzes','preview'];track tab){<button type="button" class="btn btn-outline-secondary" [attr.aria-pressed]="panel === tab" (click)="panel=tab">{{tab | titlecase}}</button>}
         @if(course.status === 'published'){<a class="btn btn-link" [href]="'https://ziadal3tar.github.io/skillbridge-student/#/courses/'+course._id" target="_blank" rel="noopener">Student view</a>}
       </nav>
-      @if(panel === 'lessons'){<app-lessons [fixedCourse]="course._id"></app-lessons>}
+      @if(panel === 'lessons'){<app-lessons (changed)="refreshOutline(course)" [fixedCourse]="course._id"></app-lessons>}
+      @if(panel === 'preview'){
+        <article class="p-3 border rounded">
+          <h3 class="h6">Student preview</h3>
+          @if(course.image){<img [src]="course.image" class="img-fluid rounded mb-2" style="max-height:12rem" alt="Course cover">}
+          <p>{{draft.category}}</p><h4>{{draft.title}}</h4><p>{{draft.description}}</p>
+          <p>{{draft.level}} @if(draft.minutes){ · {{draft.minutes}} minutes}</p><p>{{draft.outcome}}</p>@if(draft.preview){<details><summary>Free lesson preview</summary>{{draft.preview}}</details>}
+          <h5>Course outline</h5>
+          @if(outlineState === 'ready'){<ol>@for(lesson of publishedLessons;track lesson._id){<li>{{lesson.title}}<p>{{lesson.summary}}</p></li>} @empty {<li>No published lessons yet.</li>}</ol>}
+          @else {<p role="status">{{outlineState === 'loading' ? 'Loading outline…' : 'Outline unavailable.'}}</p>}
+        </article>
+      }
       @if(panel === 'quizzes'){<app-quizzes [fixedCourse]="course._id"></app-quizzes>}
     }
     @if(panel === 'details'){
+    <section aria-label="Publication checklist" class="border rounded p-3 mb-3">
+      <h3 class="h6">Publication checklist</h3>
+      <ul class="mb-0">
+        <li>Title · {{draft.title.trim() ? 'Ready' : 'Enter a title below.'}}</li>
+        <li>Category · {{draft.category.trim() ? 'Ready' : 'Choose a category below.'}}</li>
+        <li>Published lesson · {{!editing ? 'Create the draft to add a lesson.' : outlineState === 'loading' ? 'Checking…' : outlineState === 'error' ? 'Unable to check lessons.' : publishedLessons.length ? 'Ready' : 'Open Lessons and publish at least one lesson.'}}
+          @if(editing && outlineState === 'error'){<button type="button" (click)="refreshOutline(editing)">Retry</button>}</li>
+        <li>Cover · {{editing?.image ? 'Attached' : 'Optional. Add a cover for the catalog.'}}</li>
+      </ul>
+    </section>
     <form #editor="ngForm" (ngSubmit)="editor.valid && save(draft)">
       <fieldset [disabled]="feedback.busy" class="row g-3">
         <label class="col-md-8">Title<input class="form-control" name="title" [(ngModel)]="draft.title" required maxlength="180"></label>
         <label class="col-md-4">Category<input class="form-control" name="category" [(ngModel)]="draft.category" maxlength="100" required></label>
         <label class="col-12">Description<textarea class="form-control" name="description" rows="3" maxlength="5000" [(ngModel)]="draft.description"></textarea></label>
+        <label class="col-md-6">Level<input class="form-control" name="level" maxlength="80" [(ngModel)]="draft.level"></label>
+        <label class="col-md-6">Estimated minutes<input type="number" class="form-control" name="minutes" min="1" step="1" [(ngModel)]="draft.minutes"></label>
+        <label class="col-12">Learning outcome<input class="form-control" name="outcome" maxlength="500" [(ngModel)]="draft.outcome"></label>
+        <label class="col-12">Free lesson preview<textarea class="form-control" name="preview" maxlength="2500" [(ngModel)]="draft.preview"></textarea></label>
         <label *ngIf="editing" class="col-md-5">Publication status<select class="form-select" name="status" [(ngModel)]="draft.status">
           <option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option>
         </select></label>
-        <div class="col-12 d-flex gap-2"><button class="btn btn-primary" [disabled]="editor.invalid || !draft.title.trim() || !draft.category.trim()">{{editing ? 'Save changes' : 'Create draft'}}</button>
+        <div class="col-12 d-flex gap-2"><button class="btn btn-primary" [disabled]="(draft.status === 'published' && (outlineState !== 'ready' || !publishedLessons.length)) || editor.invalid || !draft.title.trim() || !draft.category.trim()">{{editing ? 'Save changes' : 'Create draft'}}</button>
         <button type="button" class="btn btn-outline-secondary" (click)="form = undefined">Cancel</button></div>
       </fieldset>
     </form>
     <div class="border-top mt-4 pt-3" *ngIf="editing as current">
       <label class="form-label" for="cover">Course cover (JPEG or PNG, up to 5 MB)</label>
-      <p *ngIf="current.image" class="small">A cover is attached.</p>
+      <img *ngIf="current.image" [src]="current.image" class="d-block rounded mb-2" style="max-width:100%;max-height:8rem" alt="Current course cover">
       <div class="d-flex flex-wrap gap-2">
         <input #attachment id="cover" type="file" class="form-control w-auto mw-100" accept="image/jpeg,image/png" (change)="cover = attachment.files?.[0]">
         <button class="btn btn-outline-primary" [disabled]="!cover || feedback.busy" (click)="cover && upload(cover, current)">Upload cover</button>

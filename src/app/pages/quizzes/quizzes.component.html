@@ -1,3 +1,4 @@
+@if(selectedQuiz){<app-quiz-questions [quizId]="selectedQuiz" (closed)="selectedQuiz='';load()"></app-quiz-questions>} @else {
 <main class="container-fluid">
   <header class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
     <h4 class="fw-bold">Quizzes Management</h4>
@@ -32,7 +33,7 @@
     <thead><tr><th>Quiz</th><th>Course</th><th>Lesson</th><th>Pass mark</th><th>Status</th></tr></thead>
     <tbody>
       @for (quiz of filtered; track quiz._id) {
-        <tr><td><a [routerLink]="['/quizzes', quiz._id, 'questions']">{{quiz.title}}</a></td>
+        <tr><td>@if(fixedCourse){<button class="btn btn-link" (click)="selectedQuiz=quiz._id">{{quiz.title}}</button>} @else {<a [routerLink]="['/quizzes', quiz._id, 'questions']">{{quiz.title}}</a>}</td>
           <td>{{quiz.course?.title || 'Unavailable'}}</td><td>{{quiz.lesson?.title || 'Unavailable'}}</td>
           <td>{{quiz.passPercent}}%</td><td>{{quiz.status}}</td></tr>
       } @empty {
@@ -41,3 +42,4 @@
     </tbody>
   </table></div></div>
 </main>
+}

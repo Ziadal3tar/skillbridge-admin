@@ -1,4 +1,4 @@
-import { Component, Input, inject } from '@angular/core';
+import { Component, Input, Output, EventEmitter, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -14,6 +14,7 @@ export class LessonsComponent {
   private readonly api = inject(ContentService);
   private readonly route = inject(ActivatedRoute);
   courses: Course[] = [];
+  @Output() changed = new EventEmitter<void>();
   @Input() fixedCourse = '';
   courseId = '';
   lessons: Lesson[] = [];
@@ -52,6 +53,7 @@ export class LessonsComponent {
     return this.feedback.run(async () => {
       const saved = await firstValueFrom(this.api.saveLesson(this.courseId, form, this.editing?._id));
       const rows = this.editing ? this.lessons.map(l => l._id === saved._id ? saved : l) : [...this.lessons, saved];
+      this.changed.emit();
       this.lessons = rows.sort((a, b) => a.position - b.position || a._id.localeCompare(b._id));
       this.form = undefined;
     }, 'Lesson saved.');

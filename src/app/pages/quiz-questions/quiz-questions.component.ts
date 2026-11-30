@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, Input, Output, EventEmitter, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
@@ -8,13 +8,15 @@ import { ContentFeedback, Status } from '../../services/content.service';
 import { Question, Quiz, QuizService } from '../../services/quiz.service';
 
 @Component({
-  standalone: true, imports: [FormsModule, RouterLink],
+  selector: 'app-quiz-questions', standalone: true, imports: [FormsModule, RouterLink],
   templateUrl: './quiz-questions.component.html', styleUrls: ['./quiz-questions.component.scss']
 })
 export class QuizQuestionsComponent {
   private readonly api = inject(QuizService);
   private readonly route = inject(ActivatedRoute);
   readonly feedback = new ContentFeedback();
+  @Input() quizId = '';
+  @Output() closed = new EventEmitter<void>();
   quiz?: Quiz;
   draft?: Question;
   title = '';
@@ -25,7 +27,7 @@ export class QuizQuestionsComponent {
   ngOnInit() { this.load(); }
   load() {
     return this.feedback.run(async () => {
-      this.quiz = await firstValueFrom(this.api.get(this.route.snapshot.paramMap.get('id') || ''));
+      this.quiz = await firstValueFrom(this.api.get(this.quizId || this.route.snapshot.paramMap.get('id') || ''));
       this.title = this.quiz.title;
       this.passPercent = this.quiz.passPercent;
       this.draft = undefined;

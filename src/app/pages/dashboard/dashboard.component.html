@@ -8,7 +8,7 @@
   <p class="text-muted mb-3 small">All-time totals include suspended accounts and all content statuses. Quiz totals count submitted attempts, including historical results.</p>
   <div class="row g-3 g-md-4 mb-3">
 <div class="col-12 col-sm-6 col-md-3" *ngFor="let c of statCards">
-      <div class="card card-soft stat-card p-3 h-100">
+      <a class="card card-soft stat-card p-3 h-100 text-decoration-none" [routerLink]="destinations[c.key] || '/report'" [queryParams]="destinations[c.key] ? {} : {metric:c.key}">
         <div class="d-flex align-items-center justify-content-between mb-2">
           <div class="d-flex align-items-center gap-2">
             <i class="bi" [ngClass]="c.icon"></i>
@@ -17,7 +17,7 @@
 
         </div>
         <h6 class="stat-label fw-bold">{{ c.title  }}</h6>
-      </div>
+      </a>
     </div>
   </div>
 
@@ -28,7 +28,9 @@
     </select></label>
     @if(activity | async; as state){
       @if(state.data;as data){
-        <p class="mt-2">Not started · {{data.activity['notStarted'] || 0}}　 In progress · {{data.activity['inProgress'] || 0}}　 Completed · {{data.activity['completed'] || 0}}</p>
+        <div class="d-flex flex-wrap gap-3 my-3">@for(s of ['notStarted','inProgress','completed'];track s){
+          <a class="btn btn-outline-primary" routerLink="/report" [queryParams]="{metric:'enrollments',state:s,days:days.value}">{{progressLabels[s]}} · {{data.activity[s] || 0}}</a>
+        }</div><h3 class="h6">Course publication · all time</h3><p>Students see published courses in the catalog.</p>
         <div class="d-flex gap-3 flex-wrap">@for(s of ['published','draft','archived']; track s){<a routerLink="/courses" [queryParams]="{status:s}">{{s}} · {{data.statuses[s] || 0}}</a>}</div>
       } @else if(state.error){ <p role="alert">Unable to load enrollment progress.</p> } @else {<p role="status">Loading progress…</p>}
     }

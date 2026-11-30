@@ -4,9 +4,9 @@ import { map } from 'rxjs';
 import { apiBaseUrl } from '../../environments/environment';
 
 export type Status = 'draft' | 'published' | 'archived';
-export interface Course { _id: string; title: string; description?: string; category: string; status: Status; image?: string; createdAt: string }
+export interface Course { _id: string; title: string; description?: string; category: string; status: Status; image?: string; level?: string; minutes?: number; outcome?: string; preview?: string; createdAt: string }
 export interface Lesson { _id: string; title: string; summary?: string; content?: string; course: string; position: number; status: Status; resourceUrl?: string }
-export type CourseForm = Pick<Course, 'title' | 'category' | 'description' | 'status'>;
+export type CourseForm = Pick<Course, 'title' | 'category' | 'description' | 'status' | 'level' | 'minutes' | 'outcome' | 'preview'>;
 export type LessonForm = Pick<Lesson, 'title' | 'summary' | 'content' | 'position' | 'status'>;
 
 @Injectable({ providedIn: 'root' })
