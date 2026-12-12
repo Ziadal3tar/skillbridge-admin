@@ -7,3 +7,28 @@ input { background: var(--select-bg); color: var(--text-color); border-color: va
 main { background: radial-gradient(ellipse at 10% 15%, var(--ui-ring), transparent 60%), radial-gradient(ellipse at 90% 85%, var(--ui-gold-wash), var(--bg) 70%); }
 form { border-radius: 1.35rem !important; }
 
+
+form:has(.demo-panel) { width: min(100%, 31rem); min-width: 0; }
+.demo-panel {
+  color: #183c33;
+  background: #eff7f3;
+  border: 1px solid #c4ded2;
+  border-radius: 1rem;
+  padding: .9rem;
+  margin-bottom: 1.25rem;
+  display: grid;
+  gap: .55rem;
+  grid-template-columns: minmax(0,1fr);
+}
+.demo-head, .demo-line, .demo-fill { display:flex; align-items:center; gap:.65rem; }
+.demo-head i { background:white; color:#26684e; padding:.45rem .7rem; border-radius:.7rem; }
+.demo-panel small { display:block; font-size:.8rem; color:#49645a; }
+.demo-line { background:white; border:1px solid #c5d9d0; border-radius:.7rem; gap:0; }
+.demo-line:focus-within, .demo-line:hover { border-color:#37765d; }
+.demo-panel button { border:0; background:transparent; color:inherit; min-height:44px; border-radius:.6rem; }
+.demo-panel button:focus-visible { outline:2px solid #24644e; }
+.demo-fill { text-align:left; flex:1; min-width:0; padding:.5rem .65rem; font-size:.84rem; flex-wrap:wrap; gap:.2rem .6rem; }
+.demo-fill span { font-size:.76rem; color:#49645a; min-width:3.7rem; }
+.demo-fill b { overflow-wrap:anywhere; }
+.demo-copy { width:44px; flex-shrink:0; }
+.demo-copy:hover { background:#e1f1e9; }

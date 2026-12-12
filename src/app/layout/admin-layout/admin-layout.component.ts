@@ -16,7 +16,12 @@ export class AdminLayoutComponent {
   pageTitle = 'Dashboard';
   get isDarkMode() { return document.body.classList.contains('dark-mode'); }
 
-  readonly links = [
+  get links() {
+    return this.session.user()?.publicDemo
+      ? this.allLinks.filter(link => ['/', '/courses', '/quizzes', '/results'].includes(link.path))
+      : this.allLinks;
+  }
+  readonly allLinks = [
     { path: '/', label: 'Dashboard', icon: 'bi-speedometer2' },
     { path: '/courses', label: 'Courses', icon: 'bi-journal-text' },
     { path: '/lessons', label: 'Lessons', icon: 'bi-play-btn' },

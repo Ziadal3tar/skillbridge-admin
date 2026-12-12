@@ -14,6 +14,24 @@
   <form #form="ngForm" (ngSubmit)="form.valid && submit()" class="card card-soft p-4 p-sm-5">
     <div class="brand mb-3"><i class="bi bi-mortarboard-fill me-2"></i>SkillBridge</div>
     <h1 class="h3 fw-bold mb-4">Administrator sign in</h1>
+    @if (demo; as account) {
+      <section class="demo-panel" aria-label="Demo account">
+        <div class="demo-head"><i class="bi bi-stars" aria-hidden="true"></i>
+          <div><strong>Admin demo account</strong><small>Read-only dashboard preview</small></div>
+        </div>
+        @for (field of fields; track field) {
+          <div class="demo-line">
+            <button type="button" class="demo-fill" (click)="fillDemo()" [disabled]="busy">
+              <span>{{field === 'email' ? 'Email' : 'Password'}}</span><b>{{account[field]}}</b>
+            </button>
+            <button type="button" class="demo-copy" [attr.aria-label]="'Copy ' + field" (click)="copyDemo(field)">
+              <i class="bi bi-clipboard" aria-hidden="true"></i>
+            </button>
+          </div>
+        }
+        <small aria-live="polite">{{demoMessage || 'Select a row to fill both fields.'}}</small>
+      </section>
+    } @else if (demoMessage) { <small>{{demoMessage}}</small> }
     <label for="email" class="form-label">Email</label>
     <input class="form-control mb-3" id="email" type="email" name="email" [(ngModel)]="email" autocomplete="email" email required>
     <label for="password" class="form-label">Password</label>

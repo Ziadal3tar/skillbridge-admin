@@ -2,13 +2,13 @@
   @if(error){<p role="alert">{{error}}</p>} @else if(!report){<p role="status">Loading dashboard…</p>}
   <div [hidden]="!report"><header class="dashboard-intro">
     <div><h1>Dashboard</h1><p>Track your courses and how students are progressing.</p></div>
-    <div class="d-flex gap-2 flex-wrap"><a routerLink="/courses" class="btn btn-light">Manage courses</a>
-      <a routerLink="/events" class="btn btn-outline-light">Manage events</a></div>
+    <div class="d-flex gap-2 flex-wrap"><a routerLink="/courses" class="btn btn-light">{{demo ? 'View courses' : 'Manage courses'}}</a>
+      <a *ngIf="!demo" routerLink="/events" class="btn btn-outline-light">Manage events</a></div>
   </header>
   <p class="text-muted mb-3 small">All-time totals include suspended accounts and all content statuses. Quiz totals count submitted attempts, including historical results.</p>
   <div class="metric-grid mb-3">
 <div class="metric-cell" *ngFor="let c of statCards">
-      <a class="card card-soft stat-card p-3 h-100 text-decoration-none" [routerLink]="destinations[c.key] || '/report'" [queryParams]="destinations[c.key] ? {} : {metric:c.key}">
+      <a class="card card-soft stat-card p-3 h-100 text-decoration-none" [routerLink]="demo && !['courses','quizzes','attempts'].includes(c.key) ? null : destinations[c.key] || '/report'" [queryParams]="destinations[c.key] ? {} : {metric:c.key}">
         <div class="metric-heading"><span class="stat-label">{{ c.title }}</span><i class="bi" [ngClass]="c.icon" aria-hidden="true"></i></div>
         <strong class="metric-value">{{ c.value }}</strong>
       </a>
@@ -23,9 +23,9 @@
     @if(activity | async; as state){
       @if(state.data;as data){
         <div class="d-flex flex-wrap gap-3 my-3">@for(s of ['notStarted','inProgress','completed'];track s){
-          <a class="btn btn-outline-primary" routerLink="/report" [queryParams]="{metric:'enrollments',state:s,days:days.value}">{{progressLabels[s]}} · {{data.activity[s] || 0}}</a>
+          <a class="btn btn-outline-primary" [routerLink]="demo ? null : '/report'" [queryParams]="{metric:'enrollments',state:s,days:days.value}">{{progressLabels[s]}} · {{data.activity[s] || 0}}</a>
         }</div><h3 class="h6">Course publication · all time</h3><p>Students see published courses in the catalog.</p>
-        <div class="publication-links">@for(s of ['published','draft','archived']; track s){<a routerLink="/courses" [queryParams]="{status:s}">{{s}} · {{data.statuses[s] || 0}}</a>}</div>
+        <div class="publication-links">@for(s of ['published','draft','archived']; track s){<a [routerLink]="demo && s !== 'published' ? null : '/courses'" [queryParams]="{status:s}">{{s}} · {{data.statuses[s] || 0}}</a>}</div>
       } @else if(state.error){ <p role="alert">Unable to load enrollment progress.</p> } @else {<p role="status">Loading progress…</p>}
     }
   </section>
@@ -80,7 +80,7 @@
             <thead><tr><th>Instructor</th><th>Courses</th><th>Enrollments</th></tr></thead>
             <tbody>
               <tr *ngFor="let t of report?.instructors">
-                <td><a [routerLink]="['/instructors',t._id]">{{ t.name }}</a></td><td>{{ t.courses }}</td><td>{{ t.enrollments }}</td>
+                <td><a [routerLink]="demo ? null : ['/instructors',t._id]">{{ t.name }}</a></td><td>{{ t.courses }}</td><td>{{ t.enrollments }}</td>
               </tr>
             </tbody>
           </table>

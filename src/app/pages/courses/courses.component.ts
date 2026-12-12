@@ -1,3 +1,4 @@
+import { AuthService } from '../../services/auth.service';
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -12,6 +13,7 @@ import { ContentFeedback, ContentService, Course, CourseForm, Lesson } from '../
   templateUrl: './courses.component.html', styleUrl: './courses.component.scss'
 })
 export class CoursesComponent {
+  readonly demo = inject(AuthService).user()?.publicDemo;
   readonly feedback = new ContentFeedback();
   private readonly api = inject(ContentService);
   courses: Course[] = [];

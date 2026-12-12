@@ -1,8 +1,9 @@
+import { AuthService } from '../../services/auth.service';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, switchMap, catchError, map, of, startWith } from 'rxjs';
 import { apiBaseUrl } from '../../../environments/environment';
 import { AfterViewInit, Component, OnDestroy, inject } from '@angular/core';
-import { AsyncPipe, DecimalPipe, NgFor, NgClass } from '@angular/common';
+import { AsyncPipe, DecimalPipe, NgFor, NgClass, NgIf } from '@angular/common';
 import { AdminService, Report } from '../../services/admin.service';
 import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -12,11 +13,12 @@ import Chart from 'chart.js/auto';
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [AsyncPipe, DecimalPipe, NgFor, NgClass, RouterLink],
+  imports: [AsyncPipe, DecimalPipe, NgFor, NgClass, NgIf, RouterLink],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
 })
 export class DashboardComponent implements AfterViewInit, OnDestroy {
+  readonly demo = inject(AuthService).user()?.publicDemo;
   readonly topRated = inject(HttpClient).get<{ _id: string; title: string; averageRating: number; totalReviews: number }[]>(apiBaseUrl + '/admin/top-rated').pipe(
     map(courses => ({ courses, loading: false, error: false })),
     startWith({ courses: [], loading: true, error: false }),

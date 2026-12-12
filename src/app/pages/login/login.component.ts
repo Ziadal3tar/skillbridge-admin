@@ -33,6 +33,39 @@ export class LoginComponent {
         error: err => this.error = err.error?.message || 'Unable to reset password.'
       });
   }
+  demo?: { email: string; password: string };
+  demoMessage = '';
+  readonly fields = ['email', 'password'] as const;
+
+  ngOnInit() {
+    this.http.get<{ email: string; password: string }>(apiBaseUrl + '/auth/demo/admin').subscribe({
+      next: credentials => {
+        this.demo = credentials;
+        
+      },
+      error: () => this.demoMessage = 'Demo temporarily unavailable.'
+    });
+  }
+
+  fillDemo() {
+    if (!this.demo) return;
+    this.needsCode = false; this.code = '';
+    this.email = this.demo.email;
+    this.password = this.demo.password;
+    this.error = '';
+    this.demoMessage = 'Both fields filled. Sign in to continue.';
+  }
+
+  async copyDemo(field: 'email' | 'password') {
+    if (!this.demo) return;
+    try {
+      await navigator.clipboard.writeText(this.demo[field]);
+      this.demoMessage = field === 'email' ? 'Email copied.' : 'Password copied.';
+    } catch {
+      this.demoMessage = 'Copy unavailable. Select either row to fill both fields.';
+    }
+  }
+
   email = '';
   password = '';
   code = '';

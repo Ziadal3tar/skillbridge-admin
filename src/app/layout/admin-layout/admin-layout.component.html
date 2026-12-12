@@ -78,8 +78,8 @@
         <i class="bi bi-caret-down-fill ms-1 text-muted small"></i>
       </button>
       <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-        <li><a class="dropdown-item" routerLink="/settings"><i class="bi bi-gear me-2"></i>Settings</a></li>
-        <li><hr class="dropdown-divider"></li>
+        @if (!session.user()?.publicDemo) {<li><a class="dropdown-item" routerLink="/settings"><i class="bi bi-gear me-2"></i>Settings</a></li>
+        <li><hr class="dropdown-divider"></li>}
         <li><button class="dropdown-item text-danger" (click)="session.logout()"><i class="bi bi-box-arrow-right me-2"></i>Log out</button></li>
       </ul>
     </div>
@@ -88,6 +88,7 @@
 
     <div class="content p-3 p-md-4">
   @if (session.notice()) { <div role="alert" class="alert alert-warning">{{ session.notice() }}</div> }
+  @if (session.user()?.publicDemo) {<p class="small text-muted">Read-only demo · Student identities are hidden.</p>}
   <router-outlet></router-outlet>
 </div>
   </main>

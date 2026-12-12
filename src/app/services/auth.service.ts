@@ -6,6 +6,7 @@ import { tap } from 'rxjs';
 import { apiBaseUrl } from '../../environments/environment';
 
 interface Account {
+  publicDemo?: boolean;
   id: string;
   name: string;
   email: string;
