@@ -3,15 +3,13 @@ import { CanActivateFn, Router } from '@angular/router';
 import { catchError, map, of } from 'rxjs';
 import { AuthService } from './auth.service';
 
-export const authGuard: CanActivateFn = (route) => {
+export const authGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
-  const router = inject(Router);
-  const login = router.parseUrl('/login');
+  const login = inject(Router).parseUrl('/login');
   if (!auth.browser) return false;
   if (!auth.token()) return login;
   return auth.currentUser().pipe(
     map(({ user }) => {
-      if (user.publicDemo && !['', 'courses', 'quizzes', 'results'].includes(route.routeConfig?.path ?? '')) return router.parseUrl('/');
       if (user.role === 'admin') return true;
       auth.clear();
       auth.notice.set('Administrator access is required.');

@@ -1,4 +1,3 @@
-import { AuthService } from '../../services/auth.service';
 import { Component, Input, inject } from '@angular/core';
 import { QuizQuestionsComponent } from '../quiz-questions/quiz-questions.component';
 import { FormsModule } from '@angular/forms';
@@ -12,7 +11,6 @@ import { QuizService } from '../../services/quiz.service';
   templateUrl: './quizzes.component.html', styleUrl: './quizzes.component.scss'
 })
 export class QuizzesComponent {
-  readonly demo = inject(AuthService).user()?.publicDemo;
   private readonly api = inject(QuizService);
   private readonly content = inject(ContentService);
   private readonly router = inject(Router);

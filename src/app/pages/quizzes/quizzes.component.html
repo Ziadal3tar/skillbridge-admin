@@ -4,7 +4,7 @@
     <h4 class="fw-bold">Quizzes Management</h4>
     <div class="d-flex flex-wrap gap-2">
       <input class="form-control form-control-sm w-auto" aria-label="Search quizzes" [(ngModel)]="search" placeholder="Search quizzes">
-      <button [hidden]="demo" class="btn btn-primary btn-sm" (click)="open()" [disabled]="feedback.busy || !courses.length">Add Quiz</button>
+      <button class="btn btn-primary btn-sm" (click)="open()" [disabled]="feedback.busy || !courses.length">Add Quiz</button>
     </div>
   </header>
   @if (feedback.busy) { <p role="status">Loading…</p> }
@@ -33,7 +33,7 @@
     <thead><tr><th>Quiz</th><th>Course</th><th>Lesson</th><th>Pass mark</th><th>Status</th></tr></thead>
     <tbody>
       @for (quiz of filtered; track quiz._id) {
-        <tr><td>@if(fixedCourse){<button class="btn btn-link" (click)="selectedQuiz=quiz._id">{{quiz.title}}</button>} @else {<a [routerLink]="demo ? null : ['/quizzes', quiz._id, 'questions']">{{quiz.title}}</a>}</td>
+        <tr><td>@if(fixedCourse){<button class="btn btn-link" (click)="selectedQuiz=quiz._id">{{quiz.title}}</button>} @else {<a [routerLink]="['/quizzes', quiz._id, 'questions']">{{quiz.title}}</a>}</td>
           <td>{{quiz.course?.title || 'Unavailable'}}</td><td>{{quiz.lesson?.title || 'Unavailable'}}</td>
           <td>{{quiz.passPercent}}%</td><td>{{quiz.status}}</td></tr>
       } @empty {

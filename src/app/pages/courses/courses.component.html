@@ -2,9 +2,9 @@
   <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <h4 class="fw-bold mb-0">Courses Management</h4>
     <div class="d-flex flex-wrap gap-2">
-      <select *ngIf="!demo" aria-label="Filter by publication status" [(ngModel)]="status" class="form-select w-auto"><option value="">All statuses</option><option value="published">Published</option><option value="draft">Draft</option><option value="archived">Archived</option></select>
+      <select aria-label="Filter by publication status" [(ngModel)]="status" class="form-select w-auto"><option value="">All statuses</option><option value="published">Published</option><option value="draft">Draft</option><option value="archived">Archived</option></select>
       <input class="form-control form-control-sm w-auto" aria-label="Search courses" [(ngModel)]="searchTerm" placeholder="Search courses…">
-      <button *ngIf="!demo" class="btn btn-primary btn-sm" [disabled]="feedback.busy" (click)="open()"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add Course</button>
+      <button class="btn btn-primary btn-sm" [disabled]="feedback.busy" (click)="open()"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add Course</button>
     </div>
   </header>
 
@@ -16,7 +16,7 @@
     @if(editing; as course){
       <nav aria-label="Course editor" class="d-flex flex-wrap gap-2 mb-3">
         @for(tab of ['details','lessons','quizzes','preview'];track tab){<button type="button" class="btn btn-outline-secondary" [attr.aria-pressed]="panel === tab" (click)="panel=tab">{{tab | titlecase}}</button>}
-        @if(course.status === 'published'){<a class="btn btn-link" [href]="'https://ziadal3tar.github.io/skillbridge-student/#/courses/'+course._id" target="_blank" rel="noopener">Student view</a>}
+        @if(!demo && course.status === 'published'){<a class="btn btn-link" [href]="'https://ziadal3tar.github.io/skillbridge-student/#/courses/'+course._id" target="_blank" rel="noopener">Student view</a>}
       </nav>
       @if(panel === 'lessons'){<app-lessons (changed)="refreshOutline(course)" [fixedCourse]="course._id"></app-lessons>}
       @if(panel === 'preview'){
@@ -70,12 +70,12 @@
     }
   </section>
   <div class="card card-soft p-3"><div class="table-responsive" tabindex="0" role="region" aria-label="Course records"><table class="table align-middle table-hover">
-    <thead><tr><th>Category</th><th>Title</th><th>Status</th><th *ngIf="!demo" class="text-end">Actions</th></tr></thead>
+    <thead><tr><th>Category</th><th>Title</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
     <tbody>
       @for (row of filteredCourses; track row._id) {
         <tr><td>{{row.category}}</td><td>{{row.title}}</td>
           <td><span class="badge" [attr.data-status]="row.status" [class.bg-success]="row.status === 'published'" [class.bg-secondary]="row.status !== 'published'">{{row.status}}</span></td>
-          <td *ngIf="!demo" class="text-end"><a class="btn btn-sm btn-outline-secondary me-2" routerLink="/lessons" [queryParams]="{course: row._id}">Lessons</a><button class="btn btn-sm btn-outline-primary" [disabled]="feedback.busy" (click)="open(row)">Edit</button></td></tr>
+          <td class="text-end"><a class="btn btn-sm btn-outline-secondary me-2" routerLink="/lessons" [queryParams]="{course: row._id}">Lessons</a><button class="btn btn-sm btn-outline-primary" [disabled]="feedback.busy" (click)="open(row)">Edit</button></td></tr>
       } @empty {
         <tr *ngIf="!feedback.busy && !feedback.error"><td colspan="4" class="text-center py-4">No courses found.</td></tr>
       }
