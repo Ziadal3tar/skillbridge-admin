@@ -1,3 +1,4 @@
+import { AuthService } from '../../services/auth.service';
 import { Component, Input, Output, EventEmitter, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -10,6 +11,7 @@ import { ContentFeedback, ContentService, Course, Lesson, LessonForm } from '../
   templateUrl: './lessons.component.html', styleUrls: ['./lessons.component.scss']
 })
 export class LessonsComponent {
+  readonly materialLimit = inject(AuthService).user()?.publicDemo ? 8 : 25;
   readonly feedback = new ContentFeedback();
   private readonly api = inject(ContentService);
   private readonly route = inject(ActivatedRoute);

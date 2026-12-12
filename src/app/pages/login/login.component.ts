@@ -41,7 +41,6 @@ export class LoginComponent {
     this.http.get<{ email: string; password: string }>(apiBaseUrl + '/auth/demo/admin').subscribe({
       next: credentials => {
         this.demo = credentials;
-        
       },
       error: () => this.demoMessage = 'Demo temporarily unavailable.'
     });

@@ -29,7 +29,7 @@
       </fieldset>
     </form>
     <div class="border-top mt-4 pt-3" *ngIf="editing as current">
-      <label class="form-label" for="material">Private material (PDF or MP4, up to 25 MB)</label>
+      <label class="form-label" for="material">Private material (PDF or MP4, up to {{materialLimit}} MB)</label>
       <p *ngIf="current.resourceUrl" class="small">A material is attached.</p>
       <div class="d-flex flex-wrap gap-2">
         <input #attachment id="material" type="file" class="form-control w-auto mw-100" accept="application/pdf,video/mp4" (change)="material = attachment.files?.[0]">
